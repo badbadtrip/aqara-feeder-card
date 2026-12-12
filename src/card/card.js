@@ -113,9 +113,12 @@ export class AqaraFeederCard extends HTMLElement {
     var html =
       '<div class="card">' +
         '<div class="hdr">' +
-          '<div class="hdr-icon">' + iconHtml + '</div>' +
+          '<div class="hdr-icon-wrap">' +
+            '<div class="hdr-icon">' + iconHtml + '</div>' +
+            '<span class="hdr-status-dot offline-dot" id="hdr-status-dot"></span>' +
+          '</div>' +
           '<div class="hdr-info">' +
-            '<div class="hdr-title"><span class="hdr-status-dot offline-dot" id="hdr-status-dot"></span>' + ((this._rawConfig && this._rawConfig.title) || this._t('default_title')) + '</div>' +
+            '<div class="hdr-title">' + ((this._rawConfig && this._rawConfig.title) || this._t('default_title')) + '</div>' +
             '<div class="hdr-sub" id="hdr-sub" title="">' + this._t('loading') + '</div>' +
           '</div>' +
           '<div class="hdr-badges" id="hdr-badges"></div>' +
