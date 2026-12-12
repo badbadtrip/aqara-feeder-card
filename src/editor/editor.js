@@ -19,7 +19,7 @@ export class AqaraFeederCardEditor extends HTMLElement {
     this._hasConfig = false;
     this._skipAutoSelect = false;
     this._editedFeederFields = new Set();
-    this._open = { general: true, colors: false, labels: false, entities_schedule: false, entities_stats: false, entities_control: false, entities_device: false };
+    this._open = { general: true, colors: false, labels: false, entities: false };
   }
   set hass(hass) {
     this._hass = hass;
@@ -136,10 +136,57 @@ export class AqaraFeederCardEditor extends HTMLElement {
           arrow.classList.remove('open');
         }
       });
-      section.fields.forEach(function(f) {
+      var renderField = function(f) {
+        if (f.type === 'subheader') {
+          var sub = document.createElement('div');
+          sub.className = 'subhead';
+          sub.textContent = f.label;
+          return sub;
+        }
+        if (f.type === 'grid') {
+          var grid = document.createElement('div');
+          grid.className = 'field-grid';
+          (f.fields || []).forEach(function(child) {
+            grid.appendChild(renderField(child));
+          });
+          return grid;
+        }
         var wrapper = document.createElement('div');
         var fieldId = 'field-' + section.key + '-' + f.key;
-        var isSimpleInput = f.type !== 'color' && f.type !== 'entity' && f.type !== 'checkbox';
+        var val = cfg[f.key] !== undefined ? cfg[f.key] : f.default;
+        if (f.type === 'checkbox') {
+          var toggleRow = document.createElement('label');
+          toggleRow.className = 'toggle-row';
+          var copy = document.createElement('div');
+          copy.className = 'toggle-copy';
+          var title = document.createElement('div');
+          title.className = 'toggle-title';
+          title.textContent = f.label;
+          copy.appendChild(title);
+          if (f.hint) {
+            var hintEl = document.createElement('div');
+            hintEl.className = 'field-hint';
+            hintEl.textContent = f.hint;
+            copy.appendChild(hintEl);
+          }
+          var chk = document.createElement('input');
+          chk.type = 'checkbox';
+          chk.className = 'toggle-input';
+          chk.setAttribute('aria-label', f.label);
+          chk.checked = val === true || val === 'true';
+          chk.addEventListener('change', function() {
+            self._update(f.key, chk.checked);
+          });
+          var pill = document.createElement('span');
+          pill.className = 'toggle-pill';
+          pill.setAttribute('aria-hidden', 'true');
+          toggleRow.appendChild(copy);
+          toggleRow.appendChild(chk);
+          toggleRow.appendChild(pill);
+          wrapper.appendChild(toggleRow);
+          return wrapper;
+        }
+        var isSimpleInput = f.type !== 'color' && f.type !== 'entity';
         var fieldHead = document.createElement('div');
         fieldHead.className = 'field-head';
         var lbl = document.createElement(isSimpleInput ? 'label' : 'div');
@@ -147,13 +194,12 @@ export class AqaraFeederCardEditor extends HTMLElement {
         if (isSimpleInput) lbl.htmlFor = fieldId;
         lbl.textContent = f.label;
         fieldHead.appendChild(lbl);
-        var val = cfg[f.key] !== undefined ? cfg[f.key] : f.default;
         if (f.type === 'entity') {
           var statusEl = document.createElement('span');
           statusEl.className = 'field-status';
           statusEl.dataset.entityKey = f.key;
           statusEl.dataset.defaultEntity = f.default;
-          statusEl.dataset.optional = String(!!f.note);
+          statusEl.dataset.optional = String(!!f.optional);
           fieldHead.appendChild(statusEl);
         }
         wrapper.appendChild(fieldHead);
@@ -241,23 +287,6 @@ export class AqaraFeederCardEditor extends HTMLElement {
             self._update(f.key, sel.value);
           });
           wrapper.appendChild(sel);
-        } else if (f.type === 'checkbox') {
-          var checkboxWrapper = document.createElement('label');
-          checkboxWrapper.style.cssText = 'display:flex;align-items:center;gap:10px;cursor:pointer;';
-          var chk = document.createElement('input');
-          chk.type = 'checkbox';
-          chk.setAttribute('aria-label', f.label);
-          chk.checked = val === true || val === 'true';
-          chk.style.cssText = 'width:18px;height:18px;cursor:pointer;';
-          chk.addEventListener('change', function() {
-            self._update(f.key, chk.checked);
-          });
-          var chkLabel = document.createElement('span');
-          chkLabel.textContent = self._t('checkbox_enabled');
-          chkLabel.style.cssText = 'font-size:12px;color:var(--primary-text-color,#fff);';
-          checkboxWrapper.appendChild(chk);
-          checkboxWrapper.appendChild(chkLabel);
-          wrapper.appendChild(checkboxWrapper);
         } else {
           var inp = document.createElement('input');
           inp.type = f.type === 'number' ? 'number' : 'text';
@@ -271,14 +300,16 @@ export class AqaraFeederCardEditor extends HTMLElement {
           });
           wrapper.appendChild(inp);
         }
-        if (f.note) {
-          var noteEl = document.createElement('div');
-          noteEl.className = 'note ' + f.note.type;
-          var icon = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>';
-          noteEl.innerHTML = '<span class="note-icon">' + icon + '</span><span>' + f.note.text + '</span>';
-          wrapper.appendChild(noteEl);
+        if (f.hint) {
+          var hintEl = document.createElement('div');
+          hintEl.className = 'field-hint';
+          hintEl.textContent = f.hint;
+          wrapper.appendChild(hintEl);
         }
-        body.appendChild(wrapper);
+        return wrapper;
+      };
+      section.fields.forEach(function(f) {
+        body.appendChild(renderField(f));
       });
       sectionEl.appendChild(header);
       sectionEl.appendChild(body);

@@ -103,7 +103,7 @@ test('fresh config selects one confident feeder and uses the registry name for M
   assert.match(status(), /12 of 12/);
   const scheduleStatus = editor._shadow.querySelectorAll('.field-status')
     .find(status => status.dataset.entityKey === 'entity_schedule');
-  assert.equal(scheduleStatus.textContent, 'Available');
+  assert.equal(scheduleStatus.textContent, 'OK');
   editor.hass = { states: { 'sensor.a_schedule': { state: 'unavailable' } } };
   assert.equal(scheduleStatus.textContent, 'Unavailable');
 });
@@ -157,11 +157,11 @@ test('switching confirms replacement of manual fields and keeps them editable', 
   topic.value = 'my-bridge/feeder/set';
   topic.dispatchEvent(new Event('change'));
   const schedule = editor._shadow.querySelectorAll('ha-entity-picker')
-    .find(picker => picker.attributes.label === 'Feeding schedule');
+    .find(picker => picker.attributes.label === 'Schedule');
   schedule.dispatchEvent(new CustomEvent('value-changed', { detail: { value: 'sensor.manual_schedule' } }));
   const manualConfig = configs.at(-1);
   const manualCount = configs.length;
-  assert.match(status(), /may belong to different devices/);
+  assert.match(status(), /Some fields were edited manually/);
 
   select(first.id);
   assert.equal(configs.length, manualCount);
@@ -188,7 +188,7 @@ test('switching confirms replacement of manual fields and keeps them editable', 
   assert.equal(configs.at(-1).entity_serving_size, 'number.b_serving_size');
   assert.equal(configs.at(-1).entity_update, '');
   assert.match(status(), /11 of 12.*Entities/);
-  assert.doesNotMatch(status(), /may belong to different devices/);
+  assert.doesNotMatch(status(), /Some fields were edited manually/);
 
   select('');
   assert.equal(configs.at(-1).device_id, undefined);
@@ -309,9 +309,9 @@ test('weak match, empty list and registry failure have distinct guidance', async
   assert.match(partial.status(), /1 of 12.*Entities/);
 
   const empty = await setup(stub, [], []);
-  assert.match(empty.status(), /No feeders found.*manually/);
+  assert.match(empty.status(), /No Zigbee2MQTT feeders found.*manually/);
   const failed = await setup(stub, [], [], true);
-  assert.match(failed.status(), /Failed to read Home Assistant registries.*manually/);
+  assert.match(failed.status(), /Could not load HA devices.*manually/);
   for (const { editor, configs } of [empty, failed]) {
     assert.equal(editor._shadow.querySelector('.device-select').disabled, true);
     const topic = editor._shadow.querySelector('#field-general-topic');

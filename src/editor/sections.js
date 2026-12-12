@@ -1,7 +1,7 @@
 import { defaultConfig } from '../defaults.js';
 import { t } from '../i18n.js';
 
-/** Field definitions for the visual config editor, grouped into collapsible sections. */
+/** Field definitions for the visual config editor, grouped into 4 clean sections. */
 export function editorSections(lang) {
   var l = lang || 'en';
   var defaults = defaultConfig(l);
@@ -18,19 +18,18 @@ export function editorSections(lang) {
           { value: 'auto', label: t(l, 'editor_lang_auto') },
         ] },
         { key: 'device_id', label: t(l, 'editor_device_id'), type: 'device', default: '' },
-        { key: 'topic',         label: t(l, 'editor_topic'),    type: 'text',   default: 'zigbee2mqtt/Feeder/set',
-          note: { type: 'template', text: t(l, 'editor_topic_note') } },
-        { key: 'title',         label: t(l, 'editor_title'), type: 'text',   default: defaults.title },
-        { key: 'icon',          label: t(l, 'editor_icon'), type: 'text', default: '🐱',
-          note: { type: 'template', text: t(l, 'editor_icon_note') } },
-        { key: 'max_schedules', label: t(l, 'editor_max_schedules'),       type: 'number', default: 6 },
-        { key: 'quick_feed_default', label: t(l, 'editor_quick_feed_default'), type: 'number', default: 0,
-          note: { type: 'template', text: t(l, 'editor_quick_feed_default_note') } },
+        { key: 'topic', label: t(l, 'editor_topic'), type: 'text', default: 'zigbee2mqtt/Feeder/set', hint: t(l, 'editor_topic_hint') },
+        { type: 'grid', fields: [
+          { key: 'title', label: t(l, 'editor_title'), type: 'text', default: defaults.title },
+          { key: 'icon', label: t(l, 'editor_icon'), type: 'text', default: '🐱', hint: t(l, 'editor_icon_hint') },
+        ] },
+        { type: 'grid', fields: [
+          { key: 'max_schedules', label: t(l, 'editor_max_schedules'), type: 'number', default: 6 },
+          { key: 'quick_feed_default', label: t(l, 'editor_quick_feed_default'), type: 'number', default: 0, hint: t(l, 'editor_quick_feed_default_hint') },
+        ] },
         { key: 'vibration_enabled', label: t(l, 'editor_vibration'), type: 'checkbox', default: true },
-        { key: 'sound_enabled', label: t(l, 'editor_sound'), type: 'checkbox', default: false,
-          note: { type: 'template', text: t(l, 'editor_sound_note') } },
-        { key: 'mqtt_retain',   label: t(l, 'editor_mqtt_retain'),    type: 'checkbox', default: false,
-          note: { type: 'template', text: t(l, 'editor_mqtt_retain_note') } },
+        { key: 'sound_enabled', label: t(l, 'editor_sound'), type: 'checkbox', default: false },
+        { key: 'mqtt_retain', label: t(l, 'editor_mqtt_retain'), type: 'checkbox', default: false, hint: t(l, 'editor_mqtt_retain_hint') },
       ]
     },
     {
@@ -39,13 +38,15 @@ export function editorSections(lang) {
       title: t(l, 'editor_colors_title'),
       description: t(l, 'editor_colors_desc'),
       fields: [
-        { key: 'color_accent',    label: t(l, 'editor_color_accent'),    type: 'color', default: 'rgb(255,218,120)' },
-        { key: 'color_positive',  label: t(l, 'editor_color_positive'),  type: 'color', default: 'rgb(206,245,149)' },
-        { key: 'color_danger',    label: t(l, 'editor_color_danger'),    type: 'color', default: 'rgb(255,145,138)' },
-        { key: 'color_warning',   label: t(l, 'editor_color_warning'),   type: 'color', default: 'rgb(255,181,129)' },
-        { key: 'color_card_bg',   label: t(l, 'editor_color_card_bg'),   type: 'color', default: '#111318' },
-        { key: 'color_block_bg',  label: t(l, 'editor_color_block_bg'),  type: 'color', default: '#1c1f27' },
-        { key: 'color_block_bg2', label: t(l, 'editor_color_block_bg2'), type: 'color', default: '#262a35' },
+        { type: 'grid', fields: [
+          { key: 'color_accent',   label: t(l, 'editor_color_accent'),   type: 'color', default: 'rgb(255,218,120)' },
+          { key: 'color_positive', label: t(l, 'editor_color_positive'), type: 'color', default: 'rgb(206,245,149)' },
+          { key: 'color_danger',   label: t(l, 'editor_color_danger'),   type: 'color', default: 'rgb(255,145,138)' },
+          { key: 'color_warning',  label: t(l, 'editor_color_warning'),  type: 'color', default: 'rgb(255,181,129)' },
+          { key: 'color_card_bg',  label: t(l, 'editor_color_card_bg'),  type: 'color', default: '#111318' },
+          { key: 'color_block_bg', label: t(l, 'editor_color_block_bg'), type: 'color', default: '#1c1f27' },
+          { key: 'color_block_bg2', label: t(l, 'editor_color_block_bg2'), type: 'color', default: '#262a35' },
+        ] },
       ]
     },
     {
@@ -54,133 +55,43 @@ export function editorSections(lang) {
       title: t(l, 'editor_labels_title'),
       description: t(l, 'editor_labels_desc'),
       fields: [
-        { key: 'label_schedule',       label: t(l, 'editor_label_schedule'),       type: 'text', default: defaults.label_schedule },
-        { key: 'label_feed',           label: t(l, 'editor_label_feed'),           type: 'text', default: defaults.label_feed },
-        { key: 'label_settings',       label: t(l, 'editor_label_settings'),       type: 'text', default: defaults.label_settings },
-        { key: 'label_portions_today', label: t(l, 'editor_label_portions_today'), type: 'text', default: defaults.label_portions_today },
-        { key: 'label_grams_today',    label: t(l, 'editor_label_grams_today'),    type: 'text', default: defaults.label_grams_today },
-        { key: 'label_per_portion',    label: t(l, 'editor_label_per_portion'),    type: 'text', default: defaults.label_per_portion },
-        { key: 'label_status_passed',  label: t(l, 'editor_label_status_passed'),  type: 'text', default: defaults.label_status_passed },
-        { key: 'label_status_next',    label: t(l, 'editor_label_status_next'),    type: 'text', default: defaults.label_status_next },
-        { key: 'label_status_pending', label: t(l, 'editor_label_status_pending'), type: 'text', default: defaults.label_status_pending },
+        { type: 'grid', fields: [
+          { key: 'label_schedule',       label: t(l, 'editor_label_schedule'),       type: 'text', default: defaults.label_schedule },
+          { key: 'label_feed',           label: t(l, 'editor_label_feed'),           type: 'text', default: defaults.label_feed },
+          { key: 'label_settings',       label: t(l, 'editor_label_settings'),       type: 'text', default: defaults.label_settings },
+          { key: 'label_portions_today', label: t(l, 'editor_label_portions_today'), type: 'text', default: defaults.label_portions_today },
+          { key: 'label_grams_today',    label: t(l, 'editor_label_grams_today'),    type: 'text', default: defaults.label_grams_today },
+          { key: 'label_per_portion',    label: t(l, 'editor_label_per_portion'),    type: 'text', default: defaults.label_per_portion },
+          { key: 'label_status_passed',  label: t(l, 'editor_label_status_passed'),  type: 'text', default: defaults.label_status_passed },
+          { key: 'label_status_next',    label: t(l, 'editor_label_status_next'),    type: 'text', default: defaults.label_status_next },
+          { key: 'label_status_pending', label: t(l, 'editor_label_status_pending'), type: 'text', default: defaults.label_status_pending },
+        ] },
       ]
     },
     {
-      key: 'entities_schedule',
-      icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
-      title: t(l, 'editor_ent_sched_title'),
-      description: t(l, 'editor_ent_sched_desc'),
-      fields: [
-        {
-          key: 'entity_schedule',
-          label: t(l, 'editor_entity_schedule'),
-          type: 'entity',
-          default: 'sensor.feeder_schedule'
-        },
-        {
-          key: 'entity_schedule_pretty',
-          label: t(l, 'editor_entity_schedule_pretty'),
-          type: 'entity',
-          default: '',
-          note: { type: 'template', text: t(l, 'editor_entity_schedule_pretty_note') }
-        },
-      ]
-    },
-    {
-      key: 'entities_stats',
-      icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
-      title: t(l, 'editor_ent_stats_title'),
-      description: t(l, 'editor_ent_stats_desc'),
-      fields: [
-        {
-          key: 'entity_portions_day',
-          label: t(l, 'editor_entity_portions_day'),
-          type: 'entity',
-          default: ''
-        },
-        {
-          key: 'entity_weight_day',
-          label: t(l, 'editor_entity_weight_day'),
-          type: 'entity',
-          default: ''
-        },
-        {
-          key: 'entity_feeding_source',
-          label: t(l, 'editor_entity_feeding_source'),
-          type: 'entity',
-          default: 'sensor.feeder_feeding_source'
-        },
-        {
-          key: 'entity_feeding_size',
-          label: t(l, 'editor_entity_feeding_size'),
-          type: 'entity',
-          default: 'sensor.feeder_feeding_size'
-        },
-      ]
-    },
-    {
-      key: 'entities_control',
+      key: 'entities',
       icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>',
-      title: t(l, 'editor_ent_ctrl_title'),
-      description: t(l, 'editor_ent_ctrl_desc'),
+      title: t(l, 'editor_entities_title'),
+      description: t(l, 'editor_entities_desc'),
       fields: [
-        {
-          key: 'entity_portion_weight',
-          label: t(l, 'editor_entity_portion_weight'),
-          type: 'entity',
-          default: 'number.feeder_portion_weight'
-        },
-        {
-          key: 'entity_serving_size',
-          label: t(l, 'editor_entity_serving_size'),
-          type: 'entity',
-          default: 'number.feeder_serving_size'
-        },
-        {
-          key: 'entity_mode',
-          label: t(l, 'editor_entity_mode'),
-          type: 'entity',
-          default: 'select.feeder_mode'
-        },
-      ]
-    },
-    {
-      key: 'entities_device',
-      icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>',
-      title: t(l, 'editor_ent_dev_title'),
-      description: t(l, 'editor_ent_dev_desc'),
-      fields: [
-        {
-          key: 'entity_child_lock',
-          label: t(l, 'editor_entity_child_lock'),
-          type: 'entity',
-          default: 'switch.feeder_child_lock'
-        },
-        {
-          key: 'entity_led',
-          label: t(l, 'editor_entity_led'),
-          type: 'entity',
-          default: 'switch.feeder_led_indicator'
-        },
-        {
-          key: 'entity_error',
-          label: t(l, 'editor_entity_error'),
-          type: 'entity',
-          default: 'binary_sensor.feeder_error'
-        },
-        {
-          key: 'entity_update',
-          label: t(l, 'editor_entity_update'),
-          type: 'entity',
-          default: 'update.feeder'
-        },
-        {
-          key: 'entity_food_level',
-          label: t(l, 'editor_entity_food_level'),
-          type: 'entity',
-          default: '',
-          note: { type: 'template', text: t(l, 'editor_entity_food_level_note') }
-        },
+        { type: 'subheader', label: t(l, 'editor_ent_group_sched') },
+        { key: 'entity_schedule', label: t(l, 'editor_entity_schedule'), type: 'entity', default: 'sensor.feeder_schedule' },
+        { key: 'entity_schedule_pretty', label: t(l, 'editor_entity_schedule_pretty'), type: 'entity', default: '', optional: true },
+        { type: 'subheader', label: t(l, 'editor_ent_group_stats') },
+        { key: 'entity_portions_day', label: t(l, 'editor_entity_portions_day'), type: 'entity', default: '', optional: true },
+        { key: 'entity_weight_day', label: t(l, 'editor_entity_weight_day'), type: 'entity', default: '', optional: true },
+        { key: 'entity_feeding_source', label: t(l, 'editor_entity_feeding_source'), type: 'entity', default: 'sensor.feeder_feeding_source' },
+        { key: 'entity_feeding_size', label: t(l, 'editor_entity_feeding_size'), type: 'entity', default: 'sensor.feeder_feeding_size' },
+        { type: 'subheader', label: t(l, 'editor_ent_group_ctrl') },
+        { key: 'entity_portion_weight', label: t(l, 'editor_entity_portion_weight'), type: 'entity', default: 'number.feeder_portion_weight' },
+        { key: 'entity_serving_size', label: t(l, 'editor_entity_serving_size'), type: 'entity', default: 'number.feeder_serving_size' },
+        { key: 'entity_mode', label: t(l, 'editor_entity_mode'), type: 'entity', default: 'select.feeder_mode' },
+        { type: 'subheader', label: t(l, 'editor_ent_group_dev') },
+        { key: 'entity_child_lock', label: t(l, 'editor_entity_child_lock'), type: 'entity', default: 'switch.feeder_child_lock' },
+        { key: 'entity_led', label: t(l, 'editor_entity_led'), type: 'entity', default: 'switch.feeder_led_indicator' },
+        { key: 'entity_error', label: t(l, 'editor_entity_error'), type: 'entity', default: 'binary_sensor.feeder_error' },
+        { key: 'entity_update', label: t(l, 'editor_entity_update'), type: 'entity', default: 'update.feeder' },
+        { key: 'entity_food_level', label: t(l, 'editor_entity_food_level'), type: 'entity', default: '', optional: true },
       ]
     },
   ];
