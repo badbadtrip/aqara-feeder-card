@@ -25,6 +25,7 @@ export class AqaraFeederCardEditor extends HTMLElement {
     this._hass = hass;
     this._loadDeviceRegistry();
     this._shadow.querySelectorAll('ha-entity-picker').forEach(function(p) { p.hass = hass; });
+    this._shadow.querySelectorAll('ha-icon-picker').forEach(function(p) { p.hass = hass; });
     this._refreshEntityStatuses();
   }
   setConfig(config) {
@@ -184,6 +185,37 @@ export class AqaraFeederCardEditor extends HTMLElement {
               items[idx] = { entity: e.detail.value || '', name: items[idx].name, icon: items[idx].icon };
               commitItems(items);
             });
+            var hasIconPicker = typeof customElements !== 'undefined' && customElements.get('ha-icon-picker');
+            var iconEl;
+            if (hasIconPicker) {
+              iconEl = document.createElement('ha-icon-picker');
+              iconEl.setAttribute('label', self._t('editor_extra_icon_placeholder'));
+              iconEl.value = item.icon || '';
+              if (self._hass) iconEl.hass = self._hass;
+              iconEl.addEventListener('value-changed', function(e) {
+                items[idx] = { entity: items[idx].entity, name: items[idx].name, icon: e.detail.value || '' };
+                commitItems(items);
+              });
+            } else {
+              iconEl = document.createElement('input');
+              iconEl.type = 'text';
+              iconEl.value = item.icon || '';
+              iconEl.placeholder = self._t('editor_extra_icon_placeholder');
+              iconEl.addEventListener('change', function() {
+                items[idx] = { entity: items[idx].entity, name: items[idx].name, icon: iconEl.value.trim() };
+                commitItems(items);
+              });
+              if (typeof customElements !== 'undefined' && !self._waitingIconPicker) {
+                self._waitingIconPicker = true;
+                if (typeof window !== 'undefined' && window.loadCardHelpers) {
+                  window.loadCardHelpers().catch(function() {});
+                }
+                customElements.whenDefined('ha-icon-picker').then(function() {
+                  self._waitingIconPicker = false;
+                  self._render();
+                });
+              }
+            }
             var controls = document.createElement('div');
             controls.className = 'extra-editor-controls';
             var nameInp = document.createElement('input');
@@ -192,14 +224,6 @@ export class AqaraFeederCardEditor extends HTMLElement {
             nameInp.placeholder = self._t('editor_extra_name_placeholder');
             nameInp.addEventListener('change', function() {
               items[idx] = { entity: items[idx].entity, name: nameInp.value.trim(), icon: items[idx].icon };
-              commitItems(items);
-            });
-            var iconInp = document.createElement('input');
-            iconInp.type = 'text';
-            iconInp.value = item.icon || '';
-            iconInp.placeholder = self._t('editor_extra_icon_placeholder');
-            iconInp.addEventListener('change', function() {
-              items[idx] = { entity: items[idx].entity, name: items[idx].name, icon: iconInp.value.trim() };
               commitItems(items);
             });
             var delBtn = document.createElement('button');
@@ -214,9 +238,9 @@ export class AqaraFeederCardEditor extends HTMLElement {
               self._render();
             });
             controls.appendChild(nameInp);
-            controls.appendChild(iconInp);
             controls.appendChild(delBtn);
             row.appendChild(picker);
+            row.appendChild(iconEl);
             row.appendChild(controls);
             listWrap.appendChild(row);
           });
