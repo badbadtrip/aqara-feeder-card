@@ -1,5 +1,5 @@
 import { defaultConfig } from '../defaults.js';
-import { readStoredLanguage, resolveLanguage, t } from '../i18n.js';
+import { readStoredLanguage, resolveLabel, resolveLanguage, t } from '../i18n.js';
 import { FEEDER_CONFIG_KEYS } from '../editor/device-discovery.js';
 import { cardStyles } from './styles.js';
 import { ScheduleState } from './state.js';
@@ -79,7 +79,8 @@ export class AqaraFeederCard extends HTMLElement {
   _e(key) { return this._config[key] || ''; }
   _lbl(key, fallback) {
     var v = this._rawConfig && this._rawConfig[key];
-    return (v !== undefined && v !== '') ? v : (fallback !== undefined ? fallback : this._t(key));
+    if (v !== undefined && v !== '') return resolveLabel(this._lang(), key, v);
+    return fallback !== undefined ? fallback : this._t(key);
   }
   _state(id, fallback) {
     fallback = fallback !== undefined ? fallback : 'unavailable';

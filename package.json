@@ -1,6 +1,6 @@
 {
   "name": "aqara-feeder-card",
-  "version": "1.9.0",
+  "version": "1.9.1",
   "private": true,
   "description": "Home Assistant Lovelace card for the Aqara pet feeder via Zigbee2MQTT",
   "license": "MIT",

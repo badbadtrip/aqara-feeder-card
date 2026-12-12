@@ -453,9 +453,10 @@ test('language defaults to en regardless of hass.language and supports ru and au
   assert.equal(card._displayState('unavailable'), 'Unavailable');
   assert.deepEqual(card._formatGrams(1500), { val: '1.5', unit: 'kg' });
 
-  card.setConfig({ title: 'My Feeder', label_feed: 'Custom Feed', language: 'ru' });
+  card.setConfig({ title: 'My Feeder', label_feed: 'Custom Feed', label_schedule: 'Schedule', label_per_portion: 'Per portion', language: 'ru' });
   assert.equal(card._lang(), 'ru');
   assert.equal(card._lbl('label_schedule'), 'Расписание');
+  assert.equal(card._lbl('label_per_portion'), 'Вес порции');
   assert.equal(card._lbl('label_feed'), 'Custom Feed');
   assert.equal(card._displayState('unavailable'), 'Недоступно');
   assert.equal(card._formatCountdown(90), '1 мин');

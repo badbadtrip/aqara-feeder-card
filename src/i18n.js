@@ -417,6 +417,19 @@ export function t(lang, key, vars) {
   });
 }
 
+const LEGACY_DEFAULTS = {
+  label_feed: ['Feed now'],
+  label_per_portion: ['Per portion'],
+};
+
+export function resolveLabel(lang, key, rawValue) {
+  if (rawValue === undefined || rawValue === '') return t(lang, key);
+  if (rawValue === STRINGS.en[key] || rawValue === STRINGS.ru[key]) return t(lang, key);
+  var legacy = LEGACY_DEFAULTS[key];
+  if (legacy && legacy.indexOf(rawValue) !== -1 && lang !== 'en') return t(lang, key);
+  return rawValue;
+}
+
 export function readStoredLanguage() {
   try {
     if (typeof localStorage === 'undefined') return null;
