@@ -20,7 +20,7 @@ export class ScheduleTab {
       }
       container.innerHTML =
         '<div class="schedule-list">' + skel + '</div>' +
-        '<div class="skel-hint">Ожидание расписания от Home Assistant…</div>';
+        '<div class="skel-hint">' + this._t('waiting_schedule') + '</div>';
       return;
     }
     this._isLoading = false;
@@ -28,10 +28,10 @@ export class ScheduleTab {
       container.innerHTML =
         '<div class="empty-state">' +
           '<div class="empty-state-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#535865" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>' +
-          '<div class="empty-state-text"><strong>Нет запланированных кормлений</strong><br>Добавьте время первого кормления.</div>' +
+          '<div class="empty-state-text"><strong>' + this._t('empty_schedule_title') + '</strong><br>' + this._t('empty_schedule_sub') + '</div>' +
         '</div>' +
         '<div class="sched-actions">' +
-          '<button class="add-btn" id="add-slot-btn" style="flex:1;">+ Добавить кормление</button>' +
+          '<button class="add-btn" id="add-slot-btn" style="flex:1;">' + this._t('add_feeding') + '</button>' +
         '</div>';
       container.querySelector('#add-slot-btn').addEventListener('click', function() {
         self._vibrate(10);
@@ -60,34 +60,35 @@ export class ScheduleTab {
       var passed = sm <= nowMin;
       var isNext = idx === nextIdx;
       var statusClass = passed ? 'done' : isNext ? 'next-s' : 'pending';
-      var statusText = passed ? self._lbl('label_status_passed','Прошло') : isNext ? self._lbl('label_status_next','Следующее') : self._lbl('label_status_pending','Ожидается');
+      var statusText = passed ? self._lbl('label_status_passed') : isNext ? self._lbl('label_status_next') : self._lbl('label_status_pending');
       var dotClass = passed ? 'passed' : isNext ? 'next-d' : '';
       var timeClass = passed ? 'passed' : '';
       var portionWeight = parseFloat(self._state(self._e('entity_portion_weight'), '5')) || 5;
       var grams = Math.round(s.size * portionWeight);
+      var timeStr = self._pad(s.hour) + ':' + self._pad(s.minute);
       html +=
-        '<div class="sched-item" data-slot="' + idx + '" title="Изменить кормление" tabindex="0" role="button" aria-label="Изменить кормление в ' + self._pad(s.hour) + ':' + self._pad(s.minute) + ', ' + s.size + ' порц., ' + statusText + '">' +
+        '<div class="sched-item" data-slot="' + idx + '" title="' + self._t('edit_feeding_title') + '" tabindex="0" role="button" aria-label="' + self._t('edit_feeding_aria', { time: timeStr, size: s.size, status: statusText }) + '">' +
           '<div class="sched-dot ' + dotClass + '"></div>' +
-          '<div class="sched-time ' + timeClass + '">' + self._pad(s.hour) + ':' + self._pad(s.minute) + '</div>' +
+          '<div class="sched-time ' + timeClass + '">' + timeStr + '</div>' +
           '<div class="sched-info">' +
-            '<div class="sched-portions">' + s.size + ' порц.</div>' +
-            '<div class="sched-grams">~' + grams + ' г</div>' +
+            '<div class="sched-portions">' + s.size + ' ' + self._t('unit_portions') + '</div>' +
+            '<div class="sched-grams">~' + grams + ' ' + self._t('unit_g') + '</div>' +
           '</div>' +
           '<span class="sched-status ' + statusClass + '">' + statusText + '</span>' +
           '<span class="sched-edit-hint"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></span>' +
-          '<button class="sched-delete" data-del="' + idx + '" title="Удалить" aria-label="Удалить кормление в ' + self._pad(s.hour) + ':' + self._pad(s.minute) + '"><div class="sched-delete-inner"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div></button>' +
+          '<button class="sched-delete" data-del="' + idx + '" title="' + self._t('delete_title') + '" aria-label="' + self._t('delete_aria', { time: timeStr }) + '"><div class="sched-delete-inner"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div></button>' +
         '</div>';
     });
     html += '</div>';
     var diverges = this._hasDivergence();
     html += '<div class="sched-actions">';
     if (schedules.length < maxSchedules) {
-      html += '<button class="add-btn" id="add-slot-btn">+ Добавить</button>';
+      html += '<button class="add-btn" id="add-slot-btn">' + this._t('add_short') + '</button>';
     }
     if (diverges) {
-      html += '<button class="add-btn warn" id="sync-btn" title="Загрузить с кормушки" aria-label="Загрузить расписание с кормушки"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></button>';
+      html += '<button class="add-btn warn" id="sync-btn" title="' + this._t('sync_title') + '" aria-label="' + this._t('sync_aria') + '"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></button>';
     }
-    html += '<button class="apply-btn' + (this._pending ? ' pulse' : '') + '" id="apply-btn">' + (this._pending ? 'Отправить изменения' : 'Отправить в кормушку') + '</button>';
+    html += '<button class="apply-btn' + (this._pending ? ' pulse' : '') + '" id="apply-btn">' + (this._pending ? this._t('apply_pending') : this._t('apply_default')) + '</button>';
     html += '</div>';
     container.innerHTML = html;
     this._bindManualModeBanner(container);
@@ -120,8 +121,8 @@ export class ScheduleTab {
         self._markPending();
         self._renderTab('schedule');
         self._showSnackbar(
-          'Кормление в ' + self._pad(removed.hour) + ':' + self._pad(removed.minute) + ' удалено',
-          'Отменить',
+          self._t('deleted_snackbar', { time: self._pad(removed.hour) + ':' + self._pad(removed.minute) }),
+          self._t('undo'),
           function() {
             if (!self._undo) return;
             var restoreIdx = Math.min(self._undo.index, self._schedules.length);
@@ -159,7 +160,7 @@ export class ScheduleTab {
         self._undo = null;
         self._renderHeader();
         self._renderTab('schedule');
-        self._showSnackbar('Расписание загружено с кормушки');
+        self._showSnackbar(self._t('synced_snackbar'));
       });
     }
     var applyBtn = container.querySelector('#apply-btn');
@@ -177,7 +178,7 @@ export class ScheduleTab {
         } catch (error) {
           applyBtn.disabled = false;
           applyBtn.style.opacity = '';
-          self._showMqttError(error, 'Не удалось отправить расписание');
+          self._showMqttError(error, self._t('send_schedule_error'));
           return;
         }
         setTimeout(function() {
@@ -192,9 +193,9 @@ export class ScheduleTab {
   _manualModeBanner() {
     if (this._state(this._e('entity_mode'), '') !== 'manual') return '';
     return '<div class="mode-warn" role="alert">' +
-      '<div class="mode-warn-text"><strong>Расписание на паузе</strong>' +
-      'В ручном режиме кормушка пропускает кормления по расписанию.</div>' +
-      '<button class="mode-warn-btn" id="enable-schedule-btn">Включить расписание</button>' +
+      '<div class="mode-warn-text"><strong>' + this._t('manual_banner_title') + '</strong>' +
+      this._t('manual_banner_text') + '</div>' +
+      '<button class="mode-warn-btn" id="enable-schedule-btn">' + this._t('enable_schedule') + '</button>' +
     '</div>';
   }
   _bindManualModeBanner(container) {
@@ -209,7 +210,7 @@ export class ScheduleTab {
       self._hass.callService('select', 'select_option', { entity_id: modeEntity, option: 'schedule' })
         .catch(function() {
           btn.disabled = false;
-          self._showSnackbar('Не удалось сменить режим кормушки');
+          self._showSnackbar(self._t('change_mode_error'));
         });
     });
   }

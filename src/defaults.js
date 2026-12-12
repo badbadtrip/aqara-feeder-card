@@ -1,7 +1,11 @@
+import { t } from './i18n.js';
+
 /** Defaults for saved card configs, including legacy entity IDs. */
-export function defaultConfig() {
+export function defaultConfig(lang) {
+  var l = lang || 'en';
   return {
-    title: 'Кормушка',
+    language: 'en',
+    title: t(l, 'default_title'),
     icon: '🐱',
     topic: 'zigbee2mqtt/Feeder/set',
     max_schedules: 6,
@@ -10,15 +14,15 @@ export function defaultConfig() {
     vibration_enabled: true,
     sound_enabled: false,
     mqtt_retain: false,
-    label_schedule:       'Расписание',
-    label_feed:           'Покормить',
-    label_settings:       'Настройки',
-    label_portions_today:  'Порций сегодня',
-    label_grams_today:     'Граммов сегодня',
-    label_per_portion:     'Вес порции',
-    label_status_passed:   'Прошло',
-    label_status_next:     'Следующее',
-    label_status_pending:  'Ожидается',
+    label_schedule:       t(l, 'label_schedule'),
+    label_feed:           t(l, 'label_feed'),
+    label_settings:       t(l, 'label_settings'),
+    label_portions_today: t(l, 'label_portions_today'),
+    label_grams_today:    t(l, 'label_grams_today'),
+    label_per_portion:    t(l, 'label_per_portion'),
+    label_status_passed:  t(l, 'label_status_passed'),
+    label_status_next:    t(l, 'label_status_next'),
+    label_status_pending: t(l, 'label_status_pending'),
     color_accent:     'rgb(255,218,120)',
     color_positive:   'rgb(206,245,149)',
     color_danger:     'rgb(255,145,138)',

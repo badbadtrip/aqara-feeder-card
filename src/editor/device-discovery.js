@@ -66,8 +66,8 @@ export function isConfidentFeeder(deviceId, entities) {
     (mapped.entity_feeding_source || mapped.entity_feeding_size));
 }
 
-export function feederDeviceLabel(device) {
-  var name = device.name_by_user || device.name || device.model || 'Кормушка без названия';
+export function feederDeviceLabel(device, fallbackName) {
+  var name = device.name_by_user || device.name || device.model || fallbackName || 'Unnamed feeder';
   var details = [device.manufacturer, device.model].filter(Boolean).join(' ');
   return details && !name.toLowerCase().includes(details.toLowerCase())
     ? name + ' · ' + details

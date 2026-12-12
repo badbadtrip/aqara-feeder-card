@@ -37,36 +37,36 @@ export class FeedTab {
       '</svg>';
     };
     var html =
-      '<div class="feed-section-title">Быстрая выдача</div>' +
+      '<div class="feed-section-title">' + this._t('quick_feed') + '</div>' +
       '<div class="quick-btns sizes-' + sizes.length + '">';
     sizes.forEach(function(n) {
       var classes = ['quick-btn', levelClass(n)];
       if (n === favourite) classes.push('favourite');
       if (self._lastFeedSize === n) classes.push('last-used');
       var grams = Math.round(n * portionWeight);
-      html += '<button class="' + classes.join(' ') + '" data-size="' + n + '" aria-label="Выдать корм: ' + n + ' порц., ~' + grams + ' г">' +
+      html += '<button class="' + classes.join(' ') + '" data-size="' + n + '" aria-label="' + self._t('quick_feed_aria', { size: n, grams: grams }) + '">' +
         (n === favourite ? '<span class="quick-fav" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9"/></svg></span>' : '') +
-        (self._lastFeedSize === n ? '<span class="quick-last-dot" aria-label="Последний выбор"></span>' : '') +
+        (self._lastFeedSize === n ? '<span class="quick-last-dot" aria-label="' + self._t('last_choice') + '"></span>' : '') +
         pelletsHtml(n) +
         bowlSvg(n) +
         '<div class="quick-meta">' +
           '<span class="quick-btn-val">' + n + '</span>' +
-          '<span class="quick-btn-lbl">~' + grams + ' г</span>' +
+          '<span class="quick-btn-lbl">~' + grams + ' ' + self._t('unit_g') + '</span>' +
         '</div>' +
-        '<span class="quick-fed-mark" aria-hidden="true">✓ Корм выдан</span>' +
+        '<span class="quick-fed-mark" aria-hidden="true">' + self._t('fed_success') + '</span>' +
       '</button>';
     });
     html += '</div>' +
-      '<div class="feed-section-title">Своя порция</div>' +
+      '<div class="feed-section-title">' + this._t('custom_portion') + '</div>' +
       '<div class="custom-feed">' +
-        '<div class="custom-label">Количество порций</div>' +
+        '<div class="custom-label">' + this._t('portion_count') + '</div>' +
         '<div class="stepper">' +
-          '<button class="step-btn" id="c-minus" aria-label="Уменьшить количество порций">−</button>' +
+          '<button class="step-btn" id="c-minus" aria-label="' + this._t('decrease_portions') + '">−</button>' +
           '<div class="step-val" id="c-val">' + customSize + '</div>' +
-          '<button class="step-btn" id="c-plus" aria-label="Увеличить количество порций">+</button>' +
+          '<button class="step-btn" id="c-plus" aria-label="' + this._t('increase_portions') + '">+</button>' +
         '</div>' +
       '</div>' +
-      '<button class="feed-now-btn" id="feed-now-btn">Покормить (' + customSize + ' порц., ~' + Math.round(customSize*portionWeight) + ' г)</button>';
+      '<button class="feed-now-btn" id="feed-now-btn">' + this._t('feed_now_btn', { size: customSize, grams: Math.round(customSize * portionWeight) }) + '</button>';
     container.innerHTML = html;
     var valEl = container.querySelector('#c-val');
     var btn = container.querySelector('#feed-now-btn');
@@ -75,7 +75,7 @@ export class FeedTab {
     var updateCustom = function() {
       self._customSize = customSize;
       valEl.textContent = customSize;
-      btn.textContent = 'Покормить (' + customSize + ' порц., ~' + Math.round(customSize*portionWeight) + ' г)';
+      btn.textContent = self._t('feed_now_btn', { size: customSize, grams: Math.round(customSize * portionWeight) });
       cMinusBtn.disabled = customSize <= 1;
       cPlusBtn.disabled = customSize >= 10;
     };
@@ -105,7 +105,7 @@ export class FeedTab {
           }).catch(function(error) {
             b.dataset.busy = '';
             b.classList.remove('busy');
-            self._showMqttError(error, 'Не удалось отправить команду кормления');
+            self._showMqttError(error, self._t('feed_cmd_error'));
           });
         }, function() {
           b.dataset.busy = '';
@@ -122,7 +122,7 @@ export class FeedTab {
           self._showFeedSuccess(btn);
         }).catch(function(error) {
           btn.disabled = false;
-          self._showMqttError(error, 'Не удалось отправить команду кормления');
+          self._showMqttError(error, self._t('feed_cmd_error'));
         });
       });
     });

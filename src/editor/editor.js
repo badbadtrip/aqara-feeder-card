@@ -2,6 +2,7 @@ import { editorSections } from './sections.js';
 import { editorStyles } from './styles.js';
 import { DeviceDiscovery } from './discovery-controller.js';
 import { FEEDER_CONFIG_KEYS } from './device-discovery.js';
+import { resolveLanguage, t } from '../i18n.js';
 
 /** Visual config editor: <aqara-feeder-card-editor>. */
 export class AqaraFeederCardEditor extends HTMLElement {
@@ -51,6 +52,12 @@ export class AqaraFeederCardEditor extends HTMLElement {
   _fire(config) {
     this.dispatchEvent(new CustomEvent('config-changed', { detail: { config: config }, bubbles: true, composed: true }));
   }
+  _lang() {
+    return resolveLanguage(this._config.language, this._hass);
+  }
+  _t(key, vars) {
+    return t(this._lang(), key, vars);
+  }
   _update(key, val) {
     var newCfg = Object.assign({}, this._config);
     var isFeederField = FEEDER_CONFIG_KEYS.includes(key);
@@ -64,23 +71,27 @@ export class AqaraFeederCardEditor extends HTMLElement {
       newCfg[key] = val;
     }
     this._config = newCfg;
-    if (newCfg.device_id && isFeederField) this._populateDeviceSelects();
-    this._refreshEntityStatuses();
+    if (key === 'language') {
+      this._render();
+    } else {
+      if (newCfg.device_id && isFeederField) this._populateDeviceSelects();
+      this._refreshEntityStatuses();
+    }
     this._fire(newCfg);
   }
   _sections() {
-    return editorSections();
+    return editorSections(this._lang());
   }
   _entityStatus(value, optional) {
     if (!value) {
-      return { kind: 'muted', label: optional ? 'Необязательно' : 'Не задано' };
+      return { kind: 'muted', label: optional ? this._t('status_optional') : this._t('status_unset') };
     }
-    if (!this._hass || !this._hass.states) return { kind: 'muted', label: 'Проверка…' };
+    if (!this._hass || !this._hass.states) return { kind: 'muted', label: this._t('status_checking') };
     var state = this._hass.states[value];
-    if (!state) return { kind: 'missing', label: 'Не найдено' };
-    if (state.state === 'unavailable') return { kind: 'missing', label: 'Недоступно' };
-    if (state.state === 'unknown') return { kind: 'muted', label: 'Состояние неизвестно' };
-    return { kind: 'ready', label: 'Доступно' };
+    if (!state) return { kind: 'missing', label: this._t('status_missing') };
+    if (state.state === 'unavailable') return { kind: 'missing', label: this._t('status_unavailable') };
+    if (state.state === 'unknown') return { kind: 'muted', label: this._t('status_unknown') };
+    return { kind: 'ready', label: this._t('status_ready') };
   }
   _refreshEntityStatuses() {
     this._shadow.querySelectorAll('.field-status').forEach(function(element) {
@@ -153,19 +164,19 @@ export class AqaraFeederCardEditor extends HTMLElement {
           swatch.type = 'color';
           swatch.className = 'color-swatch';
           swatch.value = self._cssColorToHex(val || f.default);
-          swatch.title = 'Выбрать цвет';
-          swatch.setAttribute('aria-label', f.label + ' — выбор цвета');
+          swatch.title = self._t('color_pick_title');
+          swatch.setAttribute('aria-label', self._t('color_pick_aria', { label: f.label }));
           var textInput = document.createElement('input');
           textInput.type = 'text';
           textInput.className = 'color-text';
           textInput.value = val || f.default;
           textInput.placeholder = f.default;
           textInput.spellcheck = false;
-          textInput.setAttribute('aria-label', f.label + ' — код цвета');
+          textInput.setAttribute('aria-label', self._t('color_text_aria', { label: f.label }));
           var resetBtn = document.createElement('button');
           resetBtn.className = 'color-reset';
-          resetBtn.title = 'Восстановить цвет по умолчанию';
-          resetBtn.setAttribute('aria-label', f.label + ' — восстановить цвет по умолчанию');
+          resetBtn.title = self._t('color_reset_title');
+          resetBtn.setAttribute('aria-label', self._t('color_reset_aria', { label: f.label }));
           resetBtn.textContent = '↺';
           (function(fKey, fDefault, sw, txt) {
             sw.addEventListener('input', function() {
@@ -214,6 +225,22 @@ export class AqaraFeederCardEditor extends HTMLElement {
           deviceStatus.setAttribute('aria-live', 'polite');
           deviceSelect.setAttribute('aria-describedby', deviceStatus.id);
           wrapper.appendChild(deviceStatus);
+        } else if (f.type === 'select') {
+          var sel = document.createElement('select');
+          sel.id = fieldId;
+          sel.className = 'editor-select';
+          sel.setAttribute('aria-label', f.label);
+          (f.options || []).forEach(function(opt) {
+            var option = document.createElement('option');
+            option.value = opt.value;
+            option.textContent = opt.label;
+            sel.appendChild(option);
+          });
+          sel.value = val !== undefined ? val : f.default;
+          sel.addEventListener('change', function() {
+            self._update(f.key, sel.value);
+          });
+          wrapper.appendChild(sel);
         } else if (f.type === 'checkbox') {
           var checkboxWrapper = document.createElement('label');
           checkboxWrapper.style.cssText = 'display:flex;align-items:center;gap:10px;cursor:pointer;';
@@ -226,7 +253,7 @@ export class AqaraFeederCardEditor extends HTMLElement {
             self._update(f.key, chk.checked);
           });
           var chkLabel = document.createElement('span');
-          chkLabel.textContent = 'Включено';
+          chkLabel.textContent = self._t('checkbox_enabled');
           chkLabel.style.cssText = 'font-size:12px;color:var(--primary-text-color,#fff);';
           checkboxWrapper.appendChild(chk);
           checkboxWrapper.appendChild(chkLabel);

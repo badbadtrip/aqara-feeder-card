@@ -1,52 +1,31 @@
 # Aqara Feeder Card
 
-<p align="center">
-  <img src="screenshots/banner.png" alt="Aqara Feeder Card" width="100%">
-</p>
+English | [Русский](README.ru.md)
 
-<p align="center">
-  A custom Lovelace card for <strong>Home Assistant</strong> to control an Aqara pet feeder (and compatible Zigbee feeders) via <a href="https://www.zigbee2mqtt.io/">Zigbee2MQTT</a>.
-</p>
+Custom Lovelace card for Home Assistant to control an Aqara pet feeder (C1 / E1 and compatible Zigbee feeders) via [Zigbee2MQTT](https://www.zigbee2mqtt.io/).
 
-<p align="center">
-  <a href="https://github.com/hacs/integration"><img src="https://img.shields.io/badge/HACS-Custom-orange.svg?style=for-the-badge" alt="HACS"></a>
-  <a href="https://github.com/badbadtrip/aqara-feeder-card/releases"><img src="https://img.shields.io/github/release/badbadtrip/aqara-feeder-card.svg?style=for-the-badge" alt="Release"></a>
-  <a href="https://github.com/badbadtrip/aqara-feeder-card/stargazers"><img src="https://img.shields.io/github/stars/badbadtrip/aqara-feeder-card.svg?style=for-the-badge" alt="Stars"></a>
-  <a href="https://github.com/badbadtrip/aqara-feeder-card/issues"><img src="https://img.shields.io/github/issues/badbadtrip/aqara-feeder-card.svg?style=for-the-badge" alt="Issues"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge" alt="License: MIT"></a>
-</p>
-
----
-
-<p align="center">
-  <a href="#installation">Installation</a> &bull;
-  <a href="#configuration-reference">Configuration</a> &bull;
-  <a href="#full-yaml-example">Full example</a> &bull;
-  <a href="#troubleshooting">Troubleshooting</a> &bull;
-  <a href="#contributing">Contributing</a>
-</p>
-
----
+[![HACS](https://img.shields.io/badge/HACS-Custom-orange.svg?style=for-the-badge)](https://github.com/hacs/integration)
+[![Release](https://img.shields.io/github/release/badbadtrip/aqara-feeder-card.svg?style=for-the-badge)](https://github.com/badbadtrip/aqara-feeder-card/releases)
+[![Stars](https://img.shields.io/github/stars/badbadtrip/aqara-feeder-card.svg?style=for-the-badge)](https://github.com/badbadtrip/aqara-feeder-card/stargazers)
+[![Issues](https://img.shields.io/github/issues/badbadtrip/aqara-feeder-card.svg?style=for-the-badge)](https://github.com/badbadtrip/aqara-feeder-card/issues)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
 
 ## Features
 
-- **Schedule tab** — view, add, edit and delete feeding schedules; send directly to the feeder via MQTT
-- **Feed now tab** — quick 1–6 portion buttons + custom stepper with confirmation popup
-- **Settings tab** — portion weight, child lock, LED indicator, operating mode, firmware version
-- **Stats bar** — portions today, grams today, grams per portion
-- **Full color theming** — 7 configurable colors (accents + backgrounds)
-- **Custom labels** — all UI text is overridable
-- **Haptic feedback** — optional vibration on mobile
-- **Live status** — animated online/offline dot, error badge, schedule text in header
-- **Visual config UI** — no YAML required
+- **Schedule tab** - view, add, edit, and delete feeding slots, then publish them to the feeder over MQTT.
+- **Feed tab** - quick portion buttons (default `1`, `2`, `3`, `4`) and a 1-10 portion stepper with a confirmation dialog.
+- **Settings tab** - feeder mode (`Schedule` / `Manual`), card language (`EN` / `RU`), vibration, button sound, portion weight, child lock, LED indicator, and firmware version.
+- **Stats bar** - portions today, grams today, and grams per portion.
+- **Theming and labels** - 7 configurable colors and overridable UI labels.
+- **Visual editor** - auto-discovers Zigbee2MQTT feeders from Home Assistant registries without YAML.
 
 ## Screenshots
 
 <p align="center">
-  <img src="screenshots/436shots_so.png" width="100%" alt="Mockup 1">
+  <img src="screenshots/436shots_so.png" width="100%" alt="Aqara Feeder Card preview 1">
 </p>
 <p align="center">
-  <img src="screenshots/147shots_so.png" width="100%" alt="Mockup 2">
+  <img src="screenshots/147shots_so.png" width="100%" alt="Aqara Feeder Card preview 2">
 </p>
 
 ## Requirements
@@ -55,51 +34,43 @@
 | --- | --- |
 | Home Assistant | 2023.1 or newer |
 | Zigbee2MQTT | Any recent version |
-| MQTT integration | Configured in HA |
+| MQTT integration | Configured in Home Assistant |
 | Feeder | Aqara Pet Feeder C1 / E1 or compatible Zigbee feeder |
-
----
 
 ## Installation
 
 <details>
-<summary><b>Via HACS (recommended)</b></summary>
+<summary><b>Via HACS</b></summary>
 
-<br>
-
-1. Open **HACS** → **Frontend**
-2. Click the three-dot menu → **Custom repositories**
-3. Enter URL: `https://github.com/badbadtrip/aqara-feeder-card`, Category: **Dashboard**
-4. Click **Download**
-5. Reload your browser
+1. Open **HACS -> Frontend**.
+2. Open the three-dot menu and select **Custom repositories**.
+3. Add `https://github.com/badbadtrip/aqara-feeder-card` with category **Dashboard**.
+4. Click **Download**.
+5. Reload your browser.
 
 </details>
 
 <details>
 <summary><b>Manual</b></summary>
 
-<br>
-
-1. Copy `aqara-feeder-card.js` to `/config/www/`
-2. Go to **Settings → Dashboards → Resources**
-3. Add resource: URL `/local/aqara-feeder-card.js`, type: **JavaScript module**
-4. Reload your browser
+1. Copy `aqara-feeder-card.js` to `/config/www/`.
+2. Open **Settings -> Dashboards -> Resources**.
+3. Add `/local/aqara-feeder-card.js` as **JavaScript module**.
+4. Reload your browser.
 
 </details>
 
-### Adding the card
+## Adding and configuring the card
 
-1. В Home Assistant откройте панель в режиме редактирования, нажмите **Добавить карточку** и найдите **Кормушка Aqara**.
-2. В разделе **Основные настройки** выберите устройство в списке **Кормушка Zigbee2MQTT**. Если карточка новая и найдена одна кормушка с расписанием, размером порции и данными о последнем кормлении, редактор выберет её автоматически.
-3. Проверьте **MQTT topic для команд** и сохраните карточку. Редактор подставляет `zigbee2mqtt/<friendly_name>/set` и сопоставляет доступные MQTT-сущности кормушки. Если вы меняли базовый topic или имя в Zigbee2MQTT, укажите фактический адрес вручную.
+1. Open a Home Assistant dashboard in edit mode, click **Add card**, and select **Aqara Feeder**.
+2. In **General settings**, select your device in **Zigbee2MQTT feeder**. If a single feeder with schedule, serving size, and last-feeding entities is found on a fresh card, the editor selects it automatically.
+3. Verify **MQTT command topic** (`zigbee2mqtt/<friendly_name>/set`) and save the card. If you use a custom Zigbee2MQTT base topic or device name, enter the topic manually.
 
-Если кормушки нет в списке, проверьте, появилось ли устройство в MQTT-интеграции Home Assistant. При частичном сопоставлении откройте нужные разделы **Сущности** и выберите доступные сущности вручную. Те же поля доступны при ошибке чтения реестров. Для ручной настройки укажите topic, сущность расписания и число порций для ручного кормления. Остальные сущности добавляйте по мере необходимости.
+If your feeder is not listed, check that it appears in the Home Assistant MQTT integration. If some entities did not match or registry access failed, open the **Entities** sections and select them manually. For a minimal manual setup, set `topic`, `entity_schedule`, and `entity_serving_size`.
 
-При выборе другой кормушки редактор заменяет устройство, MQTT topic и поля автоподбора сущностей за одно изменение. Поля без сопоставления очищаются. Если сохранённый вручную topic (в том числе с нестандартным префиксом) или сущность отличаются от данных выбранной кормушки, редактор запросит подтверждение. Это также относится к старым конфигурациям без `device_id`. При отмене конфигурация и выбор кормушки сохраняются целиком.
+When you switch to another feeder, the editor replaces `device_id`, `topic`, and auto-mapped entities in one update and clears unmatched auto-mapped fields. If your saved `topic` or entities differ from the newly selected feeder, the editor asks for confirmation before overwriting them.
 
-После выбора MQTT topic и сущности можно править вручную. Повторный выбор текущей кормушки сохраняет эти правки. При снятии выбора очищаются поля, совпадающие с данными прежней кормушки, а ручные значения сохраняются. Заголовок, подписи и дополнительные датчики, которые задаются вручную, сохраняются при выборе кормушки.
-
-Пример минимальной настройки через YAML:
+Minimal YAML example:
 
 ```yaml
 type: custom:aqara-feeder-card
@@ -108,53 +79,61 @@ icon: 🐱
 topic: zigbee2mqtt/Feeder/set
 ```
 
----
+## Language
+
+The card and visual editor default to English (`en`) regardless of the Home Assistant profile language.
+
+You can switch between English and Russian in two places:
+- **Visual editor**: **General settings -> Language** (`English (default)`, `Русский`, or `Auto (Home Assistant)`). Saved in card config.
+- **Card Settings tab**: **Language** (`EN` / `RU`). Stored locally in browser `localStorage` (`aqara_feeder_card_lang`) and overrides the card config for that browser until `language` is changed in the editor.
 
 ## Configuration reference
 
 <details>
 <summary><b>General options</b></summary>
 
-<br>
-
 | Key | Type | Default | Description |
 | --- | --- | --- | --- |
-| `title` | string | `Кормушка` | Card title |
+| `language` | string | `en` | UI language: `en`, `ru`, or `auto` (follows Home Assistant profile) |
+| `device_id` | string | `""` | Home Assistant device ID selected in the visual editor |
+| `topic` | string | `zigbee2mqtt/Feeder/set` | MQTT command topic (empty on fresh visual cards until a feeder is selected) |
+| `title` | string | `Feeder` | Card title (localized when not set explicitly) |
 | `icon` | string | `🐱` | Emoji or image path, e.g. `/local/images/cat.png` |
-| `topic` | string | `zigbee2mqtt/Feeder/set` | Default for existing configs with this field omitted. New visual cards fill the topic from the selected feeder. |
 | `max_schedules` | number | `6` | Maximum number of schedule slots |
+| `quick_feed_sizes` | number[] | `[1, 2, 3, 4]` | Portion counts shown on quick-feed buttons (1-10) |
+| `quick_feed_default` | number | `0` | Portion count highlighted with a star (`0` disables) |
 | `vibration_enabled` | boolean | `true` | Haptic feedback on mobile |
+| `sound_enabled` | boolean | `false` | Short click sound on button press |
+| `mqtt_retain` | boolean | `false` | Add `retain: true` to MQTT publish calls |
 
 </details>
 
 <details>
-<summary><b>Labels (all optional)</b></summary>
+<summary><b>Labels (optional)</b></summary>
 
-<br>
+Default values follow the active `language` unless overridden.
 
-| Key | Default |
-| --- | --- |
-| `label_schedule` | `Расписание` |
-| `label_feed` | `Покормить` |
-| `label_settings` | `Настройки` |
-| `label_portions_today` | `Порций сегодня` |
-| `label_grams_today` | `Граммов сегодня` |
-| `label_per_portion` | `Вес порции` |
-| `label_status_passed` | `Прошло` |
-| `label_status_next` | `Следующее` |
-| `label_status_pending` | `Ожидается` |
+| Key | Default (`en`) | Default (`ru`) |
+| --- | --- | --- |
+| `label_schedule` | `Schedule` | `Расписание` |
+| `label_feed` | `Feed` | `Покормить` |
+| `label_settings` | `Settings` | `Настройки` |
+| `label_portions_today` | `Portions today` | `Порций сегодня` |
+| `label_grams_today` | `Grams today` | `Граммов сегодня` |
+| `label_per_portion` | `Portion weight` | `Вес порции` |
+| `label_status_passed` | `Passed` | `Прошло` |
+| `label_status_next` | `Next` | `Следующее` |
+| `label_status_pending` | `Pending` | `Ожидается` |
 
 </details>
 
 <details>
-<summary><b>Colors (all optional — any valid CSS color value)</b></summary>
-
-<br>
+<summary><b>Colors (optional - any valid CSS color)</b></summary>
 
 | Key | Default | Used for |
 | --- | --- | --- |
 | `color_accent` | `rgb(255,218,120)` | Active tab, Save/Apply buttons |
-| `color_positive` | `rgb(206,245,149)` | Online dot, Feed now button |
+| `color_positive` | `rgb(206,245,149)` | Online dot, Feed button |
 | `color_danger` | `rgb(255,145,138)` | Error badge, delete button |
 | `color_warning` | `rgb(255,181,129)` | Reserved accent color |
 | `color_card_bg` | `#111318` | Card background |
@@ -166,56 +145,44 @@ topic: zigbee2mqtt/Feeder/set
 <details>
 <summary><b>Entities</b></summary>
 
-<br>
+Entity IDs are created by Zigbee2MQTT when the feeder is paired. Find them at **Settings -> Devices & Services -> Zigbee2MQTT -> your feeder**.
 
-Entity IDs are created automatically by Zigbee2MQTT when the feeder is paired.  
-Find them at **Settings → Devices & Services → Zigbee2MQTT → your feeder**.
-
-| Key | Default | Source |
+| Key | Default | Notes |
 | --- | --- | --- |
-| `entity_schedule` | `sensor.feeder_schedule` | Auto (Z2M) |
-| `entity_schedule_pretty` | _(empty)_ | Optional |
-| `entity_portions_day` | `sensor.feeder_portions_per_day` | Auto (Z2M) |
-| `entity_weight_day` | `sensor.feeder_weight_per_day` | Auto (Z2M) |
-| `entity_portion_weight` | `number.feeder_portion_weight` | Auto (Z2M) |
-| `entity_serving_size` | `number.feeder_serving_size` | Auto (Z2M) |
-| `entity_feeding_source` | `sensor.feeder_feeding_source` | Auto (Z2M) |
-| `entity_feeding_size` | `sensor.feeder_feeding_size` | Auto (Z2M) |
-| `entity_mode` | `select.feeder_mode` | Auto (Z2M) |
-| `entity_child_lock` | `switch.feeder_child_lock` | Auto (Z2M) |
-| `entity_led` | `switch.feeder_led_indicator` | Auto (Z2M) |
-| `entity_error` | `binary_sensor.feeder_error` | Auto (Z2M) |
-| `entity_update` | `update.feeder` | Auto (Z2M) |
+| `entity_schedule` | `sensor.feeder_schedule` | Required for schedule tab |
+| `entity_schedule_pretty` | `""` | Optional header text when schedule is unavailable |
+| `entity_portions_day` | `""` | Auto-filled by editor if present |
+| `entity_weight_day` | `""` | Auto-filled by editor if present |
+| `entity_portion_weight` | `number.feeder_portion_weight` | Grams per portion |
+| `entity_serving_size` | `number.feeder_serving_size` | Serving size for manual feed |
+| `entity_feeding_source` | `sensor.feeder_feeding_source` | Last feeding source |
+| `entity_feeding_size` | `sensor.feeder_feeding_size` | Last portion size |
+| `entity_mode` | `select.feeder_mode` | `schedule` / `manual` |
+| `entity_child_lock` | `switch.feeder_child_lock` | Child lock toggle |
+| `entity_led` | `switch.feeder_led_indicator` | LED indicator toggle |
+| `entity_error` | `binary_sensor.feeder_error` | Error badge in header |
+| `entity_update` | `update.feeder` | Firmware version in Settings |
+| `entity_food_level` | `""` | Optional 0-100% sensor for header progress bar |
 
 </details>
-
----
-
-## No extra sensors needed
-
-The feeder's controls, schedule, portions today and grams today use entities created by Zigbee2MQTT. You don't need template sensors, `history_stats` or helpers to use the card.
-
-Optional extras:
-
-- `entity_food_level`: any 0–100 % sensor, shown as a food-level bar in the header.
-- `entity_schedule_pretty`: header text used only while the feeder schedule is unavailable. Older versions of this card required it. Existing configs keep working.
-
----
 
 ## Full YAML example
 
 <details>
 <summary>Click to expand</summary>
 
-<br>
-
 ```yaml
 type: custom:aqara-feeder-card
+language: en
 title: Whiskers
 icon: /local/images/cat.png
 topic: zigbee2mqtt/Feeder/set
 max_schedules: 6
+quick_feed_sizes: [1, 2, 3, 4]
+quick_feed_default: 0
 vibration_enabled: true
+sound_enabled: false
+mqtt_retain: false
 color_accent: "rgb(255,218,120)"
 color_positive: "rgb(206,245,149)"
 color_danger: "rgb(255,145,138)"
@@ -224,11 +191,11 @@ color_card_bg: "#111318"
 color_block_bg: "#1c1f27"
 color_block_bg2: "#262a35"
 label_schedule: Schedule
-label_feed: Feed now
+label_feed: Feed
 label_settings: Settings
 label_portions_today: Portions today
 label_grams_today: Grams today
-label_per_portion: Per portion
+label_per_portion: Portion weight
 label_status_passed: Passed
 label_status_next: Next
 label_status_pending: Pending
@@ -248,120 +215,93 @@ entity_update: update.feeder
 
 </details>
 
----
-
 ## Finding the MQTT topic
 
-Open Zigbee2MQTT → **Devices** → find your feeder. The friendly name is used in the topic:
+Open **Zigbee2MQTT -> Devices** and find your feeder. Its friendly name forms the command topic:
 
 ```text
 zigbee2mqtt/<friendly_name>/set
 ```
 
-Example — if the friendly name is `Feeder`:
+For example, if the friendly name is `Feeder`:
 
 ```text
 zigbee2mqtt/Feeder/set
 ```
 
----
-
 ## Troubleshooting
 
 <details>
-<summary><b>Card doesn't appear in the card picker</b></summary>
+<summary><b>Card does not appear in the card picker</b></summary>
 
-<br>
-
-1. Make sure the resource is registered: **Settings → Dashboards → Resources** — you should see `/local/aqara-feeder-card.js` with type **JavaScript module**.
-2. Do a hard reload of the browser (`Ctrl+Shift+R` / `Cmd+Shift+R`).
-3. Clear browser cache and try again.
+1. Verify that `/local/aqara-feeder-card.js` is listed under **Settings -> Dashboards -> Resources** as **JavaScript module**.
+2. Hard-reload the browser (`Ctrl+Shift+R` / `Cmd+Shift+R`).
+3. Clear the browser cache if the old bundle remains cached.
 
 </details>
 
 <details>
-<summary><b>Stats bar shows 0 / unknown</b></summary>
+<summary><b>Stats bar shows 0 or unknown</b></summary>
 
-<br>
+Portions and grams today come from Zigbee2MQTT entities (`portions_per_day` and `weight_per_day`) without template sensors. If they show `-`:
 
-Both values come straight from Zigbee2MQTT (`portions_per_day`, `weight_per_day`), so nothing has to be created in HA. If they show `-`:
-
-- Check that the entities in the card config match your feeder: **Settings → Devices & Services → Zigbee2MQTT → your feeder**.
-- The feeder reports them after its next feeding. Right after pairing or a Z2M restart they can be `unknown` until then.
+- Verify the entity IDs in **Settings -> Devices & Services -> Zigbee2MQTT -> your feeder**.
+- After pairing or a Zigbee2MQTT restart, these sensors can stay `unknown` until the next feeding.
 
 </details>
 
 <details>
 <summary><b>Schedule is not sent to the feeder</b></summary>
 
-<br>
-
-- Check that `topic` in your card config matches the MQTT set topic exactly: `zigbee2mqtt/<friendly_name>/set`.
-- Open Zigbee2MQTT → **Devices** → your feeder → **Exposes** — the `schedule` field should appear there.
-- Go to **Developer Tools → MQTT** and manually publish a test message to the topic to verify the broker is reachable.
+- Check that `topic` matches `zigbee2mqtt/<friendly_name>/set`.
+- Open **Zigbee2MQTT -> Devices -> your feeder -> Exposes** and verify that `schedule` is exposed.
+- Test publishing to the topic under **Developer Tools -> MQTT** to confirm broker connectivity.
 
 </details>
 
 <details>
 <summary><b>Feeder shows as offline</b></summary>
 
-<br>
-
-- The online/offline state comes from the Zigbee2MQTT availability topic. Check that **Availability** is enabled in Z2M settings (`availability: true` in `configuration.yaml`).
-- If the feeder was recently paired, try restarting Zigbee2MQTT.
+- Online status uses the Zigbee2MQTT availability state. Check that `availability: true` is enabled in Zigbee2MQTT `configuration.yaml`.
+- If the feeder was recently paired, restart Zigbee2MQTT.
 
 </details>
 
 <details>
-<summary><b>Feeder doesn't dispense on schedule</b></summary>
+<summary><b>Feeder does not dispense on schedule</b></summary>
 
-<br>
-
-Check the feeder **mode**. In `manual` mode the feeder ignores its schedule completely: the schedule is still listed, but nothing gets dispensed. The card shows a **Schedule is paused** banner on the Schedule tab in this case. Tap **Turn on**, or set `select.feeder_mode` to `schedule`.
+Check the feeder mode. In `manual` mode, the feeder skips scheduled feedings while keeping the schedule list intact. The card shows a **Schedule paused** banner on the Schedule tab; click **Enable schedule** or set `select.feeder_mode` to `schedule`.
 
 </details>
 
----
-
 ## Contributing
 
-Issues and pull requests are welcome.
+Open an issue first to discuss changes before submitting a PR. If you change the card UI, include a screenshot in the PR description.
 
-**Before opening a PR:**
-1. Open an issue first to discuss the change — this avoids wasted effort on PRs that won't be merged.
-2. Run the local mocks and bundle checks below.
-3. If you're changing the card UI, include a screenshot in the PR description.
-
-**Local development:**
-
-The source lives in `src/` as small vanilla-JS modules. [esbuild](https://esbuild.github.io/) bundles them into the single `aqara-feeder-card.js` that HACS and Home Assistant load. **Don't edit `aqara-feeder-card.js` by hand.** Edit `src/`, rebuild, and commit both. CI fails if the bundle is out of date.
+Source files live in `src/` and are bundled into `aqara-feeder-card.js` with [esbuild](https://esbuild.github.io/). Do not edit `aqara-feeder-card.js` manually; edit `src/`, rebuild, and commit both. CI fails if the bundle is out of date.
 
 ```bash
 npm ci
-node --test test/feeder.test.js
+node --test
 npm run build
 npm run check
 git diff --check
 ```
 
-Моки проверяют визуальный редактор, реестры и параметры команд локально, без Home Assistant и MQTT. Для проверки устаревшего bundle измените строку интерфейса в `src/` и запустите `npm run check` до пересборки. Ожидаемый код выхода — `1`. После `npm run build` ожидается `0`.
-
-| Path | What's inside |
+| Path | Role |
 | --- | --- |
-| `src/index.js` | Entry point: registers the custom elements |
-| `src/defaults.js` | Default config |
+| `src/index.js` | Entry point: registers `<aqara-feeder-card>` and `<aqara-feeder-card-editor>` |
+| `src/i18n.js` | EN / RU dictionaries and language resolution |
+| `src/defaults.js` | Default configuration |
 | `src/card/card.js` | Card lifecycle, layout, tab switching |
 | `src/card/state.js` | Schedule state, MQTT publishing, feeding |
-| `src/card/header.js` | Header, status, countdown, stats row |
-| `src/card/tabs/*.js` | Schedule / Feed now / Settings tabs |
-| `src/card/dialogs.js` | Feed confirmation and schedule-slot editor |
-| `src/card/feedback.js` | Vibration, sound, snackbar |
+| `src/card/header.js` | Header, online status, countdown, food bar, stats |
+| `src/card/format.js` | State, countdown, and weight formatters |
+| `src/card/tabs/*.js` | Schedule, Feed, and Settings tabs |
+| `src/card/dialogs.js` | Feed confirmation and schedule slot popups |
+| `src/card/feedback.js` | Vibration, click sound, snackbar |
 | `src/card/styles.js` | Card CSS |
-| `src/editor/*` | Visual config editor |
-
-[![GitHub](https://img.shields.io/badge/GitHub-Issues-green?logo=github&style=for-the-badge)](https://github.com/badbadtrip/aqara-feeder-card/issues)
-
----
+| `src/editor/*` | Visual config editor and device discovery |
 
 ## License
 

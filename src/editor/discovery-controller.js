@@ -10,11 +10,11 @@ export class DeviceDiscovery {
         hass.callWS({ type: 'config/entity_registry/list' }),
       ]);
     }).then(function(results) {
-      if (!results.every(Array.isArray)) throw new Error('Некорректный ответ реестра Home Assistant');
+      if (!results.every(Array.isArray)) throw new Error(this._t('registry_bad_response'));
       this._entities = results[1];
       this._feederDevices = findFeederDevices(results[0], this._entities);
     }.bind(this)).catch(function(error) {
-      this._deviceRegistryError = error || new Error('Ошибка чтения реестра Home Assistant');
+      this._deviceRegistryError = error || new Error(this._t('registry_read_error'));
     }.bind(this)).then(function() {
       this._deviceRegistryLoaded = true;
       this._populateDeviceSelects();
@@ -31,35 +31,36 @@ export class DeviceDiscovery {
     var selectedId = this._config.device_id || '';
     var options = this._feederDevices;
     var selected = options.some(function(device) { return device.id === selectedId; });
-    var placeholder = 'Выберите кормушку';
-    var status = 'Выберите устройство для автозаполнения MQTT topic и сущностей. Редактор попросит подтвердить замену несовпадающих ручных значений.';
-    var manual = ' Укажите MQTT topic и сущности вручную в полях ниже.';
+    var placeholder = this._t('disc_placeholder_choose');
+    var status = this._t('disc_status_choose');
+    var manual = this._t('disc_manual_suffix');
     if (!this._deviceRegistryLoaded) {
-      placeholder = 'Поиск кормушек…';
-      status = 'Читаем реестры устройств и сущностей Home Assistant.';
+      placeholder = this._t('disc_placeholder_loading');
+      status = this._t('disc_status_loading');
     } else if (this._deviceRegistryError) {
-      placeholder = 'Список устройств недоступен';
-      status = 'Не удалось прочитать реестры Home Assistant.' + manual;
+      placeholder = this._t('disc_placeholder_error');
+      status = this._t('disc_status_error') + manual;
     } else if (!options.length) {
-      placeholder = 'Кормушки не найдены';
-      status = 'Кормушки не найдены. Проверьте, появилось ли устройство в MQTT-интеграции Home Assistant.' + manual;
+      placeholder = this._t('disc_placeholder_empty');
+      status = this._t('disc_status_empty') + manual;
     } else if (selectedId && !selected) {
-      status = 'Сохранённая кормушка отсутствует в списке. Выберите устройство или проверьте поля ниже.';
+      status = this._t('disc_status_missing_saved');
     } else if (selected) {
       var values = this._deviceValues(selectedId);
       var count = FEEDER_ENTITY_KEYS.filter(function(key) { return !!values[key]; }).length;
-      status = 'Сопоставлено сущностей: ' + count + ' из ' + FEEDER_ENTITY_KEYS.length + '.';
-      if (count < FEEDER_ENTITY_KEYS.length) status += ' Откройте разделы «Сущности» и укажите недостающие поля, если они есть у вашей кормушки.';
+      status = this._t('disc_status_matched', { count: count, total: FEEDER_ENTITY_KEYS.length });
+      if (count < FEEDER_ENTITY_KEYS.length) status += this._t('disc_status_incomplete');
       status += this._config.topic
-        ? ' Сверьте MQTT topic с настройками Zigbee2MQTT.'
-        : ' Укажите MQTT topic для команд в поле ниже.';
+        ? this._t('disc_status_verify_topic')
+        : this._t('disc_status_missing_topic');
       if (FEEDER_CONFIG_KEYS.some(function(key) {
         return this._config[key] && this._config[key] !== values[key];
       }, this)) {
-        status += ' Сохранённые вручную значения и найденные поля могут относиться к разным устройствам. Перед сохранением проверьте, что MQTT topic и сущности относятся к выбранной кормушке.';
+        status += this._t('disc_status_mismatch');
       }
     }
 
+    var self = this;
     this._shadow.querySelectorAll('.device-select').forEach(function(select) {
       select.innerHTML = '';
       function addOption(id, label) {
@@ -69,8 +70,8 @@ export class DeviceDiscovery {
         select.appendChild(option);
       }
       addOption('', placeholder);
-      options.forEach(function(device) { addOption(device.id, feederDeviceLabel(device)); });
-      if (selectedId && !selected) addOption(selectedId, 'Сохранённая кормушка');
+      options.forEach(function(device) { addOption(device.id, feederDeviceLabel(device, self._t('unnamed_feeder'))); });
+      if (selectedId && !selected) addOption(selectedId, self._t('disc_saved_feeder'));
       select.value = selectedId;
       select.disabled = !options.length && !selectedId;
     });
@@ -100,8 +101,7 @@ export class DeviceDiscovery {
         select.value = previousId;
       });
       var device = this._feederDevices.find(function(item) { return item.id === deviceId; });
-      var message = 'Выбрать кормушку «' + feederDeviceLabel(device) + '» и заменить MQTT topic и сущности? ' +
-        'Поля автоподбора без сопоставления будут очищены.';
+      var message = this._t('disc_confirm_replace', { name: feederDeviceLabel(device, this._t('unnamed_feeder')) });
       if (!window.confirm(message)) return;
     }
 

@@ -39,7 +39,7 @@ export class ScheduleState {
   _requireMqttTopic() {
     var topic = this._config.topic;
     if (typeof topic !== 'string' || !topic.trim()) {
-      throw new MissingMqttTopicError('Укажите MQTT topic для команд в основных настройках карточки.');
+      throw new MissingMqttTopicError(this._t('missing_topic_error'));
     }
     return topic;
   }

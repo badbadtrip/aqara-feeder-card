@@ -11,10 +11,10 @@ export class Header {
     var next = this._computeNextFeeding();
     if (next) {
       var cd = this._formatCountdown(next.seconds);
-      sub.textContent = 'Через ' + cd + ' · ' + this._pad(next.schedule.hour) + ':' + this._pad(next.schedule.minute);
+      sub.textContent = this._t('in_countdown', { time: cd }) + ' · ' + this._pad(next.schedule.hour) + ':' + this._pad(next.schedule.minute);
     } else {
       var pretty = this._state(this._e('entity_schedule_pretty'), '');
-      var text = (pretty && pretty !== 'unavailable' && pretty !== 'unknown') ? pretty : 'Нет расписания';
+      var text = (pretty && pretty !== 'unavailable' && pretty !== 'unknown') ? pretty : this._t('no_schedule');
       sub.textContent = text;
     }
     sub.title = sub.textContent;
@@ -22,12 +22,12 @@ export class Header {
     if (statusDot) {
       statusDot.classList.toggle('online-dot', online);
       statusDot.classList.toggle('offline-dot', !online);
-      statusDot.title = online ? 'В сети' : 'Не в сети';
+      statusDot.title = online ? this._t('online') : this._t('offline');
     }
     var parts = [];
-    if (online && mode === 'manual') parts.push('<span class="badge badge-mode">Ручной режим</span>');
-    if (this._pending) parts.push('<span class="badge badge-pending" title="Изменения ещё не отправлены">● Не отправлено</span>');
-    if (error) parts.push('<span class="badge badge-error">Ошибка</span>');
+    if (online && mode === 'manual') parts.push('<span class="badge badge-mode">' + this._t('manual_mode') + '</span>');
+    if (this._pending) parts.push('<span class="badge badge-pending" title="' + this._t('pending_title') + '">' + this._t('pending_badge') + '</span>');
+    if (error) parts.push('<span class="badge badge-error">' + this._t('error_badge') + '</span>');
     badges.innerHTML = parts.join('');
     var foodEntity = this._e('entity_food_level');
     if (foodEntity && this._hass && this._hass.states[foodEntity]) {
@@ -46,8 +46,8 @@ export class Header {
             bar.setAttribute('aria-valuemin', '0');
             bar.setAttribute('aria-valuemax', '100');
             bar.setAttribute('aria-valuenow', Math.round(pct));
-            bar.setAttribute('aria-label', 'Уровень корма');
-            bar.innerHTML = '<div class="food-bar-label">Уровень корма</div><div class="food-bar-track"><div class="food-bar-fill" style="width:' + pct + '%;"></div></div><div class="food-bar-val">' + Math.round(pct) + '%</div>';
+            bar.setAttribute('aria-label', this._t('food_level'));
+            bar.innerHTML = '<div class="food-bar-label">' + this._t('food_level') + '</div><div class="food-bar-track"><div class="food-bar-fill" style="width:' + pct + '%;"></div></div><div class="food-bar-val">' + Math.round(pct) + '%</div>';
             stats.parentNode.insertBefore(bar, stats);
           }
         } else {
@@ -79,7 +79,7 @@ export class Header {
       var n = self._computeNextFeeding();
       if (!n) return;
       var cd = self._formatCountdown(n.seconds);
-      sub.textContent = 'Через ' + cd + ' · ' + self._pad(n.schedule.hour) + ':' + self._pad(n.schedule.minute);
+      sub.textContent = self._t('in_countdown', { time: cd }) + ' · ' + self._pad(n.schedule.hour) + ':' + self._pad(n.schedule.minute);
     }, 30000);
   }
   _renderStats() {
@@ -93,8 +93,8 @@ export class Header {
     var portionsClass = (portions === '0' || portions === '-') ? 'stat-val empty' : 'stat-val';
     var gramsClass = (gFmt.val === '0' || gFmt.val === '-') ? 'stat-val empty' : 'stat-val';
     el.innerHTML =
-      '<div class="stat"><div class="' + portionsClass + '">' + portions + '</div><div class="stat-lbl">' + this._lbl('label_portions_today', 'Порций сегодня') + '</div></div>' +
-      '<div class="stat"><div class="' + gramsClass + '">' + gFmt.val + '<span>' + gFmt.unit + '</span></div><div class="stat-lbl">' + this._lbl('label_grams_today', 'Граммов сегодня') + '</div></div>' +
-      '<div class="stat"><div class="stat-val">' + weight + '<span>г</span></div><div class="stat-lbl">' + this._lbl('label_per_portion', 'Вес порции') + '</div></div>';
+      '<div class="stat"><div class="' + portionsClass + '">' + portions + '</div><div class="stat-lbl">' + this._lbl('label_portions_today') + '</div></div>' +
+      '<div class="stat"><div class="' + gramsClass + '">' + gFmt.val + '<span>' + gFmt.unit + '</span></div><div class="stat-lbl">' + this._lbl('label_grams_today') + '</div></div>' +
+      '<div class="stat"><div class="stat-val">' + weight + '<span>' + this._t('unit_g') + '</span></div><div class="stat-lbl">' + this._lbl('label_per_portion') + '</div></div>';
   }
 }

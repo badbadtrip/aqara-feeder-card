@@ -56,14 +56,14 @@ export class Dialogs {
     popup.setAttribute('aria-modal', 'true');
     popup.setAttribute('aria-labelledby', 'popup-title-confirm');
     popup.innerHTML =
-      '<div class="popup-title" id="popup-title-confirm">Подтвердите кормление</div>' +
-      '<button class="popup-close" aria-label="Закрыть"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>' +
+      '<div class="popup-title" id="popup-title-confirm">' + this._t('confirm_feed_title') + '</div>' +
+      '<button class="popup-close" aria-label="' + this._t('close_aria') + '"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>' +
       '<div style="text-align:center;font-size:13px;color:#969aa6;margin-bottom:20px;">' +
-        'Будет выдано: <strong style="color:#fff;">' + size + ' порц.</strong> (~' + grams + ' г)' +
+        this._t('confirm_feed_body', { size: size, grams: grams }) +
       '</div>' +
       '<div class="popup-actions">' +
-        '<button class="popup-cancel" id="cancel-feed-btn">Отмена</button>' +
-        '<button class="popup-save" id="confirm-feed-btn" style="background:' + G + ';color:#000;">Выдать корм</button>' +
+        '<button class="popup-cancel" id="cancel-feed-btn">' + this._t('cancel') + '</button>' +
+        '<button class="popup-save" id="confirm-feed-btn" style="background:' + G + ';color:#000;">' + this._t('confirm_feed_btn') + '</button>' +
       '</div>';
     overlay.appendChild(popup);
     this._shadow.querySelector('.card').appendChild(overlay);
@@ -111,28 +111,28 @@ export class Dialogs {
     popup.setAttribute('aria-modal', 'true');
     popup.setAttribute('aria-labelledby', 'popup-title-edit');
     popup.innerHTML =
-      '<div class="popup-title" id="popup-title-edit">Изменить кормление в ' + self._pad(s.hour) + ':' + self._pad(s.minute) + '</div>' +
-      '<button class="popup-close" aria-label="Закрыть"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>' +
+      '<div class="popup-title" id="popup-title-edit">' + self._t('edit_popup_title', { time: self._pad(s.hour) + ':' + self._pad(s.minute) }) + '</div>' +
+      '<button class="popup-close" aria-label="' + self._t('close_aria') + '"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>' +
       '<div class="popup-row">' +
-        '<div class="popup-row-label">Время</div>' +
+        '<div class="popup-row-label">' + self._t('time_label') + '</div>' +
         '<div class="time-inputs">' +
-          '<input class="num-input" id="p-hour" type="number" min="0" max="23" inputmode="numeric" aria-label="Часы" value="' + Math.round(hour) + '">' +
+          '<input class="num-input" id="p-hour" type="number" min="0" max="23" inputmode="numeric" aria-label="' + self._t('hours_aria') + '" value="' + Math.round(hour) + '">' +
           '<span class="time-sep">:</span>' +
-          '<input class="num-input" id="p-min" type="number" min="0" max="59" inputmode="numeric" aria-label="Минуты" value="' + Math.round(minute) + '">' +
+          '<input class="num-input" id="p-min" type="number" min="0" max="59" inputmode="numeric" aria-label="' + self._t('minutes_aria') + '" value="' + Math.round(minute) + '">' +
         '</div>' +
         '<div class="popup-warn" id="p-warn" style="display:none;"></div>' +
       '</div>' +
       '<div class="popup-row">' +
-        '<div class="popup-row-label">Количество порций</div>' +
+        '<div class="popup-row-label">' + self._t('portion_count') + '</div>' +
         '<div class="size-stepper">' +
-          '<button class="size-step-btn" id="p-minus" aria-label="Уменьшить количество порций">−</button>' +
-          '<div><div class="size-val" id="p-size">' + Math.round(size) + '</div><div class="size-sub" id="p-grams">~' + Math.round(size*portionWeight) + ' г</div></div>' +
-          '<button class="size-step-btn" id="p-plus" aria-label="Увеличить количество порций">+</button>' +
+          '<button class="size-step-btn" id="p-minus" aria-label="' + self._t('decrease_portions') + '">−</button>' +
+          '<div><div class="size-val" id="p-size">' + Math.round(size) + '</div><div class="size-sub" id="p-grams">~' + Math.round(size*portionWeight) + ' ' + self._t('unit_g') + '</div></div>' +
+          '<button class="size-step-btn" id="p-plus" aria-label="' + self._t('increase_portions') + '">+</button>' +
         '</div>' +
       '</div>' +
       '<div class="popup-actions">' +
-        '<button class="popup-cancel" id="p-cancel">Отмена</button>' +
-        '<button class="popup-save" id="p-save">Сохранить и отправить</button>' +
+        '<button class="popup-cancel" id="p-cancel">' + self._t('cancel') + '</button>' +
+        '<button class="popup-save" id="p-save">' + self._t('save_and_send') + '</button>' +
       '</div>';
     overlay.appendChild(popup);
     this._shadow.querySelector('.card').appendChild(overlay);
@@ -158,10 +158,10 @@ export class Dialogs {
       }
       if (!hOk || !mOk) {
         warnEl.style.display = '';
-        warnEl.textContent = 'Укажите время от 00:00 до 23:59';
+        warnEl.textContent = self._t('invalid_time');
       } else if (dup) {
         warnEl.style.display = '';
-        warnEl.textContent = 'На это время уже запланировано кормление';
+        warnEl.textContent = self._t('duplicate_time');
       } else {
         warnEl.style.display = 'none';
       }
@@ -180,13 +180,13 @@ export class Dialogs {
     pMinusBtn.addEventListener('click', function() {
       if (size <= 1) return;
       self._vibrate(5);
-      size--; sizeEl.textContent = size; gramsEl.textContent = '~' + Math.round(size*portionWeight) + ' г';
+      size--; sizeEl.textContent = size; gramsEl.textContent = '~' + Math.round(size*portionWeight) + ' ' + self._t('unit_g');
       updateSizeButtons();
     });
     pPlusBtn.addEventListener('click', function() {
       if (size >= 10) return;
       self._vibrate(5);
-      size++; sizeEl.textContent = size; gramsEl.textContent = '~' + Math.round(size*portionWeight) + ' г';
+      size++; sizeEl.textContent = size; gramsEl.textContent = '~' + Math.round(size*portionWeight) + ' ' + self._t('unit_g');
       updateSizeButtons();
     });
     updateSizeButtons();
@@ -211,7 +211,7 @@ export class Dialogs {
         self._showSent();
       } catch (error) {
         self._renderHeader();
-        self._showMqttError(error, 'Не удалось отправить расписание');
+        self._showMqttError(error, self._t('send_schedule_error'));
       }
       self._renderTab('schedule');
     });

@@ -20,7 +20,7 @@ class Element extends EventTarget {
   }
   get innerHTML() { return this.html; }
   setAttribute(name, value) { this.attributes[name] = String(value); }
-  appendChild(child) { this.children.push(child); }
+  appendChild(child) { if (child) this.children.push(child); }
   querySelectorAll(selector) {
     return this.children.flatMap(child => {
       const matches = selector.startsWith('.') ? child.className.split(' ').includes(selector.slice(1))
@@ -100,12 +100,12 @@ test('fresh config selects one confident feeder and uses the registry name for M
   assert.equal(configs[0].entity_update, 'update.a_device');
   assert.equal(configs[0].entity_food_level, '');
   assert.equal(editor._shadow.querySelector('.device-select').children[1].textContent, 'Кухня · C1');
-  assert.match(status(), /12 из 12/);
+  assert.match(status(), /12 of 12/);
   const scheduleStatus = editor._shadow.querySelectorAll('.field-status')
     .find(status => status.dataset.entityKey === 'entity_schedule');
-  assert.equal(scheduleStatus.textContent, 'Доступно');
+  assert.equal(scheduleStatus.textContent, 'Available');
   editor.hass = { states: { 'sensor.a_schedule': { state: 'unavailable' } } };
-  assert.equal(scheduleStatus.textContent, 'Недоступно');
+  assert.equal(scheduleStatus.textContent, 'Unavailable');
 });
 
 test('legacy Kitchen config stays intact until the Hall selection is confirmed', async t => {
@@ -117,7 +117,7 @@ test('legacy Kitchen config stays intact until the Hall selection is confirmed',
   const selectedId = () => editor._shadow.querySelector('.device-select').value;
   let accepted = false;
   const confirm = t.mock.method(window, 'confirm', message => {
-    assert.match(message, /Hall.*MQTT topic и сущности/s);
+    assert.match(message, /Hall.*MQTT topic and entities/s);
     assert.deepEqual(editor._config, saved);
     assert.deepEqual(configs, []);
     assert.equal(selectedId(), '');
@@ -157,11 +157,11 @@ test('switching confirms replacement of manual fields and keeps them editable', 
   topic.value = 'my-bridge/feeder/set';
   topic.dispatchEvent(new Event('change'));
   const schedule = editor._shadow.querySelectorAll('ha-entity-picker')
-    .find(picker => picker.attributes.label === 'Расписание кормления');
+    .find(picker => picker.attributes.label === 'Feeding schedule');
   schedule.dispatchEvent(new CustomEvent('value-changed', { detail: { value: 'sensor.manual_schedule' } }));
   const manualConfig = configs.at(-1);
   const manualCount = configs.length;
-  assert.match(status(), /могут относиться к разным устройствам/);
+  assert.match(status(), /may belong to different devices/);
 
   select(first.id);
   assert.equal(configs.length, manualCount);
@@ -187,8 +187,8 @@ test('switching confirms replacement of manual fields and keeps them editable', 
   assert.equal(configs.at(-1).entity_schedule, 'sensor.b_schedule');
   assert.equal(configs.at(-1).entity_serving_size, 'number.b_serving_size');
   assert.equal(configs.at(-1).entity_update, '');
-  assert.match(status(), /11 из 12.*Сущности/);
-  assert.doesNotMatch(status(), /могут относиться к разным устройствам/);
+  assert.match(status(), /11 of 12.*Entities/);
+  assert.doesNotMatch(status(), /may belong to different devices/);
 
   select('');
   assert.equal(configs.at(-1).device_id, undefined);
@@ -306,12 +306,12 @@ test('weak match, empty list and registry failure have distinct guidance', async
   assert.equal(partial.configs.length, 0);
   partial.select(first.id);
   assert.equal(partial.configs.at(-1).entity_serving_size, '');
-  assert.match(partial.status(), /1 из 12.*Сущности/);
+  assert.match(partial.status(), /1 of 12.*Entities/);
 
   const empty = await setup(stub, [], []);
-  assert.match(empty.status(), /Кормушки не найдены.*вручную/);
+  assert.match(empty.status(), /No feeders found.*manually/);
   const failed = await setup(stub, [], [], true);
-  assert.match(failed.status(), /Не удалось прочитать реестры.*вручную/);
+  assert.match(failed.status(), /Failed to read Home Assistant registries.*manually/);
   for (const { editor, configs } of [empty, failed]) {
     assert.equal(editor._shadow.querySelector('.device-select').disabled, true);
     const topic = editor._shadow.querySelector('#field-general-topic');
@@ -360,10 +360,10 @@ test('localized defaults preserve saved labels, service arguments and MQTT paylo
   card.setConfig({ title: 'Feeder', label_feed: 'Feed now', mqtt_retain: true });
   assert.equal(card._config.title, 'Feeder');
   assert.equal(card._lbl('label_feed'), 'Feed now');
-  assert.equal(card._lbl('label_settings'), 'Настройки');
-  assert.equal(card._displayState('unavailable'), 'Недоступно');
-  assert.equal(card._formatCountdown(90), '1 мин');
-  assert.deepEqual(card._formatGrams(1500), { val: '1,5', unit: 'кг' });
+  assert.equal(card._lbl('label_settings'), 'Settings');
+  assert.equal(card._displayState('unavailable'), 'Unavailable');
+  assert.equal(card._formatCountdown(90), '1 min');
+  assert.deepEqual(card._formatGrams(1500), { val: '1.5', unit: 'kg' });
   const calls = [];
   card._hass = {
     states: {
@@ -411,7 +411,7 @@ test('blank MQTT topic blocks feeding and schedule calls before any service runs
     }
   }
   assert.equal(messages.length, 4);
-  messages.forEach(message => assert.match(message, /Укажите MQTT topic.*настройках/));
+  messages.forEach(message => assert.match(message, /Specify the MQTT command topic/));
   assert.deepEqual(calls, []);
   assert.equal(card._lastFeedSize, null);
   assert.equal(card._lastSent, null);
@@ -441,4 +441,37 @@ test('MQTT rejection leaves feeding and schedule success state untouched', async
   assert.equal(card._lastFeedSize, null);
   assert.equal(card._lastSent, null);
   assert.equal(card._pending, true);
+});
+
+test('language defaults to en regardless of hass.language and supports ru and auto switching', async () => {
+  const card = new AqaraFeederCard();
+  card._hass = { language: 'ru', selectedLanguage: 'ru', states: {} };
+  card.setConfig({ title: 'My Feeder', label_feed: 'Custom Feed' });
+  assert.equal(card._lang(), 'en');
+  assert.equal(card._lbl('label_schedule'), 'Schedule');
+  assert.equal(card._lbl('label_feed'), 'Custom Feed');
+  assert.equal(card._displayState('unavailable'), 'Unavailable');
+  assert.deepEqual(card._formatGrams(1500), { val: '1.5', unit: 'kg' });
+
+  card.setConfig({ title: 'My Feeder', label_feed: 'Custom Feed', language: 'ru' });
+  assert.equal(card._lang(), 'ru');
+  assert.equal(card._lbl('label_schedule'), 'Расписание');
+  assert.equal(card._lbl('label_feed'), 'Custom Feed');
+  assert.equal(card._displayState('unavailable'), 'Недоступно');
+  assert.equal(card._formatCountdown(90), '1 мин');
+  assert.deepEqual(card._formatGrams(1500), { val: '1,5', unit: 'кг' });
+
+  card.setConfig({ language: 'auto' });
+  assert.equal(card._lang(), 'ru');
+  card._hass = { language: 'de', states: {} };
+  assert.equal(card._lang(), 'en');
+
+  const { editor, configs } = await setup({}, [first], rows(first));
+  const langSelect = editor._shadow.querySelector('#field-general-language');
+  assert.equal(langSelect.value, 'en');
+  langSelect.value = 'ru';
+  langSelect.dispatchEvent(new Event('change'));
+  assert.equal(configs.at(-1).language, 'ru');
+  assert.equal(editor._lang(), 'ru');
+  assert.equal(editor._shadow.querySelector('.field-label').textContent, 'Язык');
 });
