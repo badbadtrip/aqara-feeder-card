@@ -15,9 +15,13 @@ export class ExtraEntities {
     var list = this._config && this._config.extra_entities;
     if (!Array.isArray(list)) return [];
     return list.map(function(item) {
-      if (typeof item === 'string') return { entity: item.trim(), name: '' };
+      if (typeof item === 'string') return { entity: item.trim(), name: '', icon: '' };
       if (item && typeof item === 'object' && item.entity) {
-        return { entity: String(item.entity).trim(), name: item.name ? String(item.name) : '' };
+        return {
+          entity: String(item.entity).trim(),
+          name: item.name ? String(item.name) : '',
+          icon: item.icon ? String(item.icon).trim() : '',
+        };
       }
       return null;
     }).filter(function(item) { return item && item.entity; });
@@ -30,10 +34,43 @@ export class ExtraEntities {
     if (domain === 'scene') return { domain: 'scene', service: 'turn_on' };
     return null;
   }
+  _renderExtraIcon(slot, item, stObj) {
+    if (item.icon) {
+      if (item.icon.indexOf(':') !== -1) {
+        var haIcon = document.createElement('ha-icon');
+        haIcon.setAttribute('icon', item.icon);
+        slot.appendChild(haIcon);
+      } else {
+        slot.textContent = item.icon;
+      }
+      return;
+    }
+    var hasStateIcon = typeof customElements !== 'undefined' && customElements.get('ha-state-icon');
+    if (stObj && hasStateIcon) {
+      var stateIcon = document.createElement('ha-state-icon');
+      stateIcon.hass = this._hass;
+      stateIcon.stateObj = stObj;
+      slot.appendChild(stateIcon);
+      return;
+    }
+    var attrIcon = stObj && stObj.attributes && stObj.attributes.icon;
+    if (attrIcon && typeof customElements !== 'undefined' && customElements.get('ha-icon')) {
+      var fallbackIcon = document.createElement('ha-icon');
+      fallbackIcon.setAttribute('icon', attrIcon);
+      slot.appendChild(fallbackIcon);
+      return;
+    }
+    var dot = document.createElement('span');
+    dot.className = 'extra-dot';
+    dot.setAttribute('aria-hidden', 'true');
+    slot.appendChild(dot);
+  }
   _renderExtra() {
     var container = this._shadow.querySelector('#extra-row');
+    var content = this._shadow.querySelector('.content');
     if (!container) return;
     var items = this._extraEntities();
+    if (content) content.classList.toggle('has-extra', items.length > 0);
     if (!items.length) {
       container.innerHTML = '';
       container.style.display = 'none';
@@ -65,24 +102,30 @@ export class ExtraEntities {
       if (isOn) classes.push('is-on');
       else if (isAction) classes.push('is-action');
       html +=
-        '<' + tag + (action ? ' type="button" data-extra-idx="' + idx + '"' : '') + ' class="' + classes.join(' ') + '">' +
-          '<span class="extra-dot" aria-hidden="true"></span>' +
+        '<' + tag + (action ? ' type="button"' : '') + ' data-extra-idx="' + idx + '" class="' + classes.join(' ') + '">' +
+          '<span class="extra-icon" aria-hidden="true"></span>' +
           '<span class="extra-name">' + esc(label) + '</span>' +
           (stateText ? '<span class="extra-state">' + esc(stateText) + '</span>' : '') +
         '</' + tag + '>';
     });
     html += '</div>';
     container.innerHTML = html;
-    container.querySelectorAll('button.extra-chip').forEach(function(btn) {
-      btn.addEventListener('click', function() {
-        var idx = parseInt(btn.dataset.extraIdx, 10);
-        var item = items[idx];
-        if (!item || !self._hass) return;
-        var action = self._extraAction(item.entity);
-        if (!action) return;
-        self._vibrate(12);
-        self._hass.callService(action.domain, action.service, { entity_id: item.entity });
-      });
+    container.querySelectorAll('.extra-chip').forEach(function(chip) {
+      var idx = parseInt(chip.dataset.extraIdx, 10);
+      var item = items[idx];
+      if (!item) return;
+      var stObj = self._hass && self._hass.states ? self._hass.states[item.entity] : null;
+      var iconSlot = chip.querySelector('.extra-icon');
+      if (iconSlot) self._renderExtraIcon(iconSlot, item, stObj);
+      if (chip.tagName === 'BUTTON') {
+        chip.addEventListener('click', function() {
+          if (!self._hass) return;
+          var action = self._extraAction(item.entity);
+          if (!action) return;
+          self._vibrate(12);
+          self._hass.callService(action.domain, action.service, { entity_id: item.entity });
+        });
+      }
     });
   }
 }

@@ -482,14 +482,14 @@ test('extra_entities normalizes strings/objects, maps actions, and edits via vis
   card.setConfig({
     extra_entities: [
       'switch.warming_pad',
-      { entity: 'button.treat_dispenser', name: 'Treat' },
+      { entity: 'button.treat_dispenser', name: 'Treat', icon: 'mdi:paw' },
       { entity: 'sensor.water_temp' },
     ],
   });
   assert.deepEqual(card._extraEntities(), [
-    { entity: 'switch.warming_pad', name: '' },
-    { entity: 'button.treat_dispenser', name: 'Treat' },
-    { entity: 'sensor.water_temp', name: '' },
+    { entity: 'switch.warming_pad', name: '', icon: '' },
+    { entity: 'button.treat_dispenser', name: 'Treat', icon: 'mdi:paw' },
+    { entity: 'sensor.water_temp', name: '', icon: '' },
   ]);
   assert.deepEqual(card._extraAction('switch.warming_pad'), { domain: 'homeassistant', service: 'toggle' });
   assert.deepEqual(card._extraAction('button.treat_dispenser'), { domain: 'button', service: 'press' });

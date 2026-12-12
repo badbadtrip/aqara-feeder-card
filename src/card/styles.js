@@ -43,12 +43,16 @@ export function cardStyles(cfg) {
     '.tab-btn.active .tab-icon svg{stroke:#000;}' +
     '.tab-label{font-size:11px;font-weight:500;line-height:1;}' +
     '.content{padding:0 20px 20px;}' +
+    '.content.has-extra{padding-bottom:10px;}' +
     '.extra-list{display:flex;flex-wrap:wrap;gap:8px;padding:0 20px 20px;}' +
-    '.extra-chip{flex:1 1 calc(50% - 4px);min-width:140px;display:flex;align-items:center;gap:10px;background:' + BG1 + ';border:1px solid ' + BG2 + ';border-radius:14px;padding:10px 12px;color:#fff;font-family:inherit;text-align:left;transition:background .15s,border-color .15s;}' +
+    '.extra-chip{flex:1 1 calc(50% - 4px);min-width:140px;display:flex;align-items:center;gap:10px;background:' + BG1 + ';border:1px solid ' + BG2 + ';border-radius:14px;padding:9px 12px;color:#fff;font-family:inherit;text-align:left;transition:background .15s,border-color .15s;}' +
     'button.extra-chip{cursor:pointer;}' +
     'button.extra-chip:hover{background:' + BG2 + ';}' +
     '.extra-chip.is-on{border-color:rgba(206,245,149,.35);background:linear-gradient(155deg,rgba(206,245,149,.12),' + BG1 + ' 85%);}' +
-    '.extra-dot{width:8px;height:8px;border-radius:50%;background:' + BG2 + ';flex-shrink:0;transition:background .2s,box-shadow .2s;}' +
+    '.extra-icon{width:28px;height:28px;border-radius:50%;background:' + BG2 + ';color:#8f94a3;display:flex;align-items:center;justify-content:center;flex-shrink:0;--mdc-icon-size:16px;font-size:14px;transition:background .2s,color .2s;}' +
+    '.extra-chip.is-on .extra-icon{background:rgba(206,245,149,.18);color:' + G + ';}' +
+    '.extra-chip.is-action .extra-icon{background:rgba(255,218,120,.15);color:' + Y + ';}' +
+    '.extra-dot{width:8px;height:8px;border-radius:50%;background:#8f94a3;flex-shrink:0;transition:background .2s,box-shadow .2s;}' +
     '.extra-chip.is-on .extra-dot{background:' + G + ';box-shadow:0 0 8px ' + G + ';}' +
     '.extra-chip.is-action .extra-dot{background:' + Y + ';}' +
     '.extra-name{flex:1;min-width:0;font-size:12px;font-weight:500;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}' +
@@ -80,7 +84,7 @@ export function cardStyles(cfg) {
     '.sched-actions{display:flex;gap:8px;margin-top:10px;}' +
     '.add-btn{flex:1;padding:11px;background:' + BG1 + ';border:1px dashed ' + BG2 + ';border-radius:14px;color:#8f94a3;font-size:12px;font-weight:500;cursor:pointer;transition:all .2s;text-align:center;}' +
     '.add-btn:hover{background:' + BG2 + ';border-color:' + Y + ';color:' + Y + ';}' +
-    '.apply-btn{flex:2;padding:11px;background:' + Y + ';color:#000;border:none;border-radius:14px;font-size:13px;font-weight:600;cursor:pointer;transition:opacity .2s;}' +
+    '.apply-btn{flex:1;padding:11px;background:' + Y + ';color:#000;border:none;border-radius:14px;font-size:13px;font-weight:600;cursor:pointer;transition:opacity .2s;}' +
     '.apply-btn:hover{opacity:.85;}' +
     '.empty-state{text-align:center;padding:40px 16px;}' +
     '.empty-state.loading{padding:48px 16px;}' +

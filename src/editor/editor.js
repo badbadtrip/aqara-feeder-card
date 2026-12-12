@@ -159,13 +159,16 @@ export class AqaraFeederCardEditor extends HTMLElement {
           listWrap.className = 'extra-editor-list';
           var rawList = Array.isArray(cfg.extra_entities) ? cfg.extra_entities : [];
           var items = rawList.map(function(item) {
-            if (typeof item === 'string') return { entity: item, name: '' };
-            return item && typeof item === 'object' ? { entity: item.entity || '', name: item.name || '' } : { entity: '', name: '' };
+            if (typeof item === 'string') return { entity: item, name: '', icon: '' };
+            return item && typeof item === 'object'
+              ? { entity: item.entity || '', name: item.name || '', icon: item.icon || '' }
+              : { entity: '', name: '', icon: '' };
           });
           var commitItems = function(nextItems) {
-            var cleaned = nextItems.filter(function(it) { return it.entity || it.name; }).map(function(it) {
+            var cleaned = nextItems.filter(function(it) { return it.entity || it.name || it.icon; }).map(function(it) {
               var obj = { entity: it.entity || '' };
               if (it.name) obj.name = it.name;
+              if (it.icon) obj.icon = it.icon;
               return obj;
             });
             self._update('extra_entities', cleaned.length ? cleaned : '');
@@ -178,7 +181,7 @@ export class AqaraFeederCardEditor extends HTMLElement {
             picker.value = item.entity || '';
             if (self._hass) picker.hass = self._hass;
             picker.addEventListener('value-changed', function(e) {
-              items[idx] = { entity: e.detail.value || '', name: items[idx].name };
+              items[idx] = { entity: e.detail.value || '', name: items[idx].name, icon: items[idx].icon };
               commitItems(items);
             });
             var controls = document.createElement('div');
@@ -188,7 +191,15 @@ export class AqaraFeederCardEditor extends HTMLElement {
             nameInp.value = item.name || '';
             nameInp.placeholder = self._t('editor_extra_name_placeholder');
             nameInp.addEventListener('change', function() {
-              items[idx] = { entity: items[idx].entity, name: nameInp.value.trim() };
+              items[idx] = { entity: items[idx].entity, name: nameInp.value.trim(), icon: items[idx].icon };
+              commitItems(items);
+            });
+            var iconInp = document.createElement('input');
+            iconInp.type = 'text';
+            iconInp.value = item.icon || '';
+            iconInp.placeholder = self._t('editor_extra_icon_placeholder');
+            iconInp.addEventListener('change', function() {
+              items[idx] = { entity: items[idx].entity, name: items[idx].name, icon: iconInp.value.trim() };
               commitItems(items);
             });
             var delBtn = document.createElement('button');
@@ -203,6 +214,7 @@ export class AqaraFeederCardEditor extends HTMLElement {
               self._render();
             });
             controls.appendChild(nameInp);
+            controls.appendChild(iconInp);
             controls.appendChild(delBtn);
             row.appendChild(picker);
             row.appendChild(controls);
@@ -213,7 +225,7 @@ export class AqaraFeederCardEditor extends HTMLElement {
           addBtn.className = 'extra-add-btn';
           addBtn.textContent = self._t('editor_extra_add');
           addBtn.addEventListener('click', function() {
-            items.push({ entity: '', name: '' });
+            items.push({ entity: '', name: '', icon: '' });
             self._config = Object.assign({}, self._config, { extra_entities: items });
             self._render();
           });
