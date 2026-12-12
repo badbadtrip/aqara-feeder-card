@@ -10,6 +10,7 @@ import { Header } from './header.js';
 import { ScheduleTab } from './tabs/schedule.js';
 import { FeedTab } from './tabs/feed.js';
 import { InfoTab } from './tabs/info.js';
+import { ExtraEntities } from './extra.js';
 
 /** The card: <aqara-feeder-card>. Lifecycle, layout and tab switching live here;
  *  everything else is mixed in from the modules imported above. */
@@ -130,6 +131,7 @@ export class AqaraFeederCard extends HTMLElement {
           '<div id="tab-feed" class="tab-pane" role="tabpanel" aria-labelledby="tab-btn-feed" style="display:none"></div>' +
           '<div id="tab-info" class="tab-pane" role="tabpanel" aria-labelledby="tab-btn-info" style="display:none"></div>' +
         '</div>' +
+        '<div id="extra-row" style="display:none"></div>' +
       '</div>';
     var styleEl = document.createElement('style');
     styleEl.textContent = css;
@@ -194,6 +196,7 @@ export class AqaraFeederCard extends HTMLElement {
     if (!this._hass) return;
     this._renderHeader();
     this._renderStats();
+    this._renderExtra();
     if (this._isLoading) return;
     if (this._relevantSignature() === this._lastSig) return;
     this._renderTab(this._activeTab);
@@ -214,6 +217,9 @@ export class AqaraFeederCard extends HTMLElement {
       'entity_mode', 'entity_child_lock', 'entity_led', 'entity_error', 'entity_food_level'
     ];
     var parts = keys.map(function(k) { return self._state(self._e(k), ''); });
+    this._extraEntities().forEach(function(item) {
+      parts.push(self._state(item.entity, ''));
+    });
     var updateEntity = this._e('entity_update');
     var fw = (this._hass && updateEntity && this._hass.states[updateEntity] && this._hass.states[updateEntity].attributes.installed_version) || '';
     parts.push(fw);
@@ -236,4 +242,4 @@ function applyMixins(target, mixins) {
   });
 }
 
-applyMixins(AqaraFeederCard, [ScheduleState, Formatting, Feedback, Dialogs, Header, ScheduleTab, FeedTab, InfoTab]);
+applyMixins(AqaraFeederCard, [ScheduleState, Formatting, Feedback, Dialogs, Header, ScheduleTab, FeedTab, InfoTab, ExtraEntities]);

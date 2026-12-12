@@ -476,3 +476,30 @@ test('language defaults to en regardless of hass.language and supports ru and au
   assert.equal(editor._lang(), 'ru');
   assert.equal(editor._shadow.querySelector('.field-label').textContent, 'Язык');
 });
+
+test('extra_entities normalizes strings/objects, maps actions, and edits via visual editor', async () => {
+  const card = new AqaraFeederCard();
+  card.setConfig({
+    extra_entities: [
+      'switch.warming_pad',
+      { entity: 'button.treat_dispenser', name: 'Treat' },
+      { entity: 'sensor.water_temp' },
+    ],
+  });
+  assert.deepEqual(card._extraEntities(), [
+    { entity: 'switch.warming_pad', name: '' },
+    { entity: 'button.treat_dispenser', name: 'Treat' },
+    { entity: 'sensor.water_temp', name: '' },
+  ]);
+  assert.deepEqual(card._extraAction('switch.warming_pad'), { domain: 'homeassistant', service: 'toggle' });
+  assert.deepEqual(card._extraAction('button.treat_dispenser'), { domain: 'button', service: 'press' });
+  assert.deepEqual(card._extraAction('script.feed_extra'), { domain: 'script', service: 'turn_on' });
+  assert.equal(card._extraAction('sensor.water_temp'), null);
+
+  const { editor, configs } = await setup({}, [first], rows(first));
+  const addBtn = editor._shadow.querySelector('.extra-add-btn');
+  addBtn.dispatchEvent(new Event('click'));
+  const picker = editor._shadow.querySelector('.extra-editor-row').querySelector('ha-entity-picker');
+  picker.dispatchEvent(new CustomEvent('value-changed', { detail: { value: 'switch.warming_pad' } }));
+  assert.deepEqual(configs.at(-1).extra_entities, [{ entity: 'switch.warming_pad' }]);
+});

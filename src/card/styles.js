@@ -43,6 +43,17 @@ export function cardStyles(cfg) {
     '.tab-btn.active .tab-icon svg{stroke:#000;}' +
     '.tab-label{font-size:11px;font-weight:500;line-height:1;}' +
     '.content{padding:0 20px 20px;}' +
+    '.extra-list{display:flex;flex-wrap:wrap;gap:8px;padding:0 20px 20px;}' +
+    '.extra-chip{flex:1 1 calc(50% - 4px);min-width:140px;display:flex;align-items:center;gap:10px;background:' + BG1 + ';border:1px solid ' + BG2 + ';border-radius:14px;padding:10px 12px;color:#fff;font-family:inherit;text-align:left;transition:background .15s,border-color .15s;}' +
+    'button.extra-chip{cursor:pointer;}' +
+    'button.extra-chip:hover{background:' + BG2 + ';}' +
+    '.extra-chip.is-on{border-color:rgba(206,245,149,.35);background:linear-gradient(155deg,rgba(206,245,149,.12),' + BG1 + ' 85%);}' +
+    '.extra-dot{width:8px;height:8px;border-radius:50%;background:' + BG2 + ';flex-shrink:0;transition:background .2s,box-shadow .2s;}' +
+    '.extra-chip.is-on .extra-dot{background:' + G + ';box-shadow:0 0 8px ' + G + ';}' +
+    '.extra-chip.is-action .extra-dot{background:' + Y + ';}' +
+    '.extra-name{flex:1;min-width:0;font-size:12px;font-weight:500;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}' +
+    '.extra-state{font-size:11px;font-weight:600;color:#8f94a3;flex-shrink:0;}' +
+    '.extra-chip.is-on .extra-state{color:' + G + ';}' +
     '.tab-pane{animation:fadeIn .2s ease;}' +
     '@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}' +
     '.schedule-list{display:flex;flex-direction:column;gap:8px;}' +

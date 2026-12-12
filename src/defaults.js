@@ -45,5 +45,6 @@ export function defaultConfig(lang) {
     entity_error:            'binary_sensor.feeder_error',
     entity_update:           'update.feeder',
     entity_food_level:       '',
+    extra_entities:          [],
   };
 }

@@ -19,7 +19,7 @@ export class AqaraFeederCardEditor extends HTMLElement {
     this._hasConfig = false;
     this._skipAutoSelect = false;
     this._editedFeederFields = new Set();
-    this._open = { general: true, colors: false, labels: false, entities: false };
+    this._open = { general: true, colors: false, labels: false, entities: false, extra: false };
   }
   set hass(hass) {
     this._hass = hass;
@@ -154,6 +154,73 @@ export class AqaraFeederCardEditor extends HTMLElement {
         var wrapper = document.createElement('div');
         var fieldId = 'field-' + section.key + '-' + f.key;
         var val = cfg[f.key] !== undefined ? cfg[f.key] : f.default;
+        if (f.type === 'extra_list') {
+          var listWrap = document.createElement('div');
+          listWrap.className = 'extra-editor-list';
+          var rawList = Array.isArray(cfg.extra_entities) ? cfg.extra_entities : [];
+          var items = rawList.map(function(item) {
+            if (typeof item === 'string') return { entity: item, name: '' };
+            return item && typeof item === 'object' ? { entity: item.entity || '', name: item.name || '' } : { entity: '', name: '' };
+          });
+          var commitItems = function(nextItems) {
+            var cleaned = nextItems.filter(function(it) { return it.entity || it.name; }).map(function(it) {
+              var obj = { entity: it.entity || '' };
+              if (it.name) obj.name = it.name;
+              return obj;
+            });
+            self._update('extra_entities', cleaned.length ? cleaned : '');
+          };
+          items.forEach(function(item, idx) {
+            var row = document.createElement('div');
+            row.className = 'extra-editor-row';
+            var picker = document.createElement('ha-entity-picker');
+            picker.setAttribute('allow-custom-entity', '');
+            picker.value = item.entity || '';
+            if (self._hass) picker.hass = self._hass;
+            picker.addEventListener('value-changed', function(e) {
+              items[idx] = { entity: e.detail.value || '', name: items[idx].name };
+              commitItems(items);
+            });
+            var controls = document.createElement('div');
+            controls.className = 'extra-editor-controls';
+            var nameInp = document.createElement('input');
+            nameInp.type = 'text';
+            nameInp.value = item.name || '';
+            nameInp.placeholder = self._t('editor_extra_name_placeholder');
+            nameInp.addEventListener('change', function() {
+              items[idx] = { entity: items[idx].entity, name: nameInp.value.trim() };
+              commitItems(items);
+            });
+            var delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'extra-remove-btn';
+            delBtn.title = self._t('editor_extra_remove');
+            delBtn.setAttribute('aria-label', self._t('editor_extra_remove'));
+            delBtn.textContent = '✕';
+            delBtn.addEventListener('click', function() {
+              items.splice(idx, 1);
+              commitItems(items);
+              self._render();
+            });
+            controls.appendChild(nameInp);
+            controls.appendChild(delBtn);
+            row.appendChild(picker);
+            row.appendChild(controls);
+            listWrap.appendChild(row);
+          });
+          var addBtn = document.createElement('button');
+          addBtn.type = 'button';
+          addBtn.className = 'extra-add-btn';
+          addBtn.textContent = self._t('editor_extra_add');
+          addBtn.addEventListener('click', function() {
+            items.push({ entity: '', name: '' });
+            self._config = Object.assign({}, self._config, { extra_entities: items });
+            self._render();
+          });
+          listWrap.appendChild(addBtn);
+          wrapper.appendChild(listWrap);
+          return wrapper;
+        }
         if (f.type === 'checkbox') {
           var toggleRow = document.createElement('label');
           toggleRow.className = 'toggle-row';
