@@ -12,7 +12,7 @@ Custom Lovelace card for Home Assistant to control an Aqara pet feeder (C1 / E1 
 
 ## Features
 
-- **Schedule tab** - view, add, edit, and delete feeding slots, then publish them to the feeder. Schedule editing requires Zigbee2MQTT; ZHA doesn't expose the feeder schedule yet.
+- **Schedule tab** - view, add, edit, and delete feeding slots, then publish them to the feeder. Works with Zigbee2MQTT, or with ZHA when the custom C1 quirk exposes the four meal-slot entities, `Apply schedule`, and `Schedule status`.
 - **Feed tab** - quick portion buttons (default `1`, `2`, `3`, `4`) and a 1-10 portion stepper with a confirmation dialog.
 - **Settings tab** - feeder mode (`Schedule` / `Manual`), card language (`EN` / `RU`), vibration, button sound, portion weight, child lock, LED indicator, and firmware version.
 - **Stats bar** - portions today, grams today, and grams per portion.
@@ -66,7 +66,7 @@ Custom Lovelace card for Home Assistant to control an Aqara pet feeder (C1 / E1 
 2. In **General settings**, select your device in **Feeder**. The editor detects Zigbee2MQTT and ZHA feeders and selects a single confident feeder automatically on a fresh card.
 3. For Zigbee2MQTT, verify **MQTT command topic** (`zigbee2mqtt/<friendly_name>/set`) and save the card. If you use a custom base topic or device name, enter the topic manually. For ZHA, the editor fills the entities, sets `integration: zha`, leaves the topic empty, and selects the `Feed` button automatically.
 
-On ZHA, the Schedule tab shows a notice because the ZHA quirk doesn't expose the feeder schedule yet. Feeding, mode, switches, stats, and error display work. If your feeder is not listed, check that it appears in the MQTT or ZHA integration. If some entities did not match or registry access failed, open the **Entities** sections and select them manually. For a minimal manual Zigbee2MQTT setup, set `topic`, `entity_schedule`, and `entity_serving_size`.
+On ZHA with the standard quirk, the Schedule tab shows a notice because no schedule entities exist. With the custom C1 quirk that adds four meal slots, `Apply schedule`, and `Schedule status`, the editor auto-maps those entities and the Schedule tab shows and edits up to four meals. Per-meal day selections are preserved when editing times and portions; new meals default to `Every day`. Feeding, mode, switches, stats, and error display work on both integrations. If your feeder is not listed, check that it appears in the MQTT or ZHA integration. If some entities did not match or registry access failed, open the **Entities** sections and select them manually. For a minimal manual Zigbee2MQTT setup, set `topic`, `entity_schedule`, and `entity_serving_size`.
 
 When you switch to another feeder, the editor replaces `device_id`, `topic`, and auto-mapped entities in one update and clears unmatched auto-mapped fields. If your saved `topic` or entities differ from the newly selected feeder, the editor asks for confirmation before overwriting them.
 
@@ -98,6 +98,7 @@ You can switch between English and Russian in two places:
 | `device_id` | string | `""` | Home Assistant device ID selected in the visual editor |
 | `integration` | string | `zigbee2mqtt` | Zigbee integration: `zigbee2mqtt` or `zha` (set automatically by device discovery) |
 | `topic` | string | `zigbee2mqtt/Feeder/set` | MQTT command topic for Zigbee2MQTT; empty for ZHA |
+| `zha_schedule` | object | `""` | ZHA meal-slot, status, and apply entity map (auto-filled by device discovery) |
 | `title` | string | `Feeder` | Card title (localized when not set explicitly) |
 | `icon` | string | `🐱` | Emoji or image path, e.g. `/local/images/cat.png` |
 | `max_schedules` | number | `6` | Maximum number of schedule slots |

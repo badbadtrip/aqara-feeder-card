@@ -15,7 +15,7 @@ export class ScheduleTab {
     var now = new Date();
     var nowMin = now.getHours() * 60 + now.getMinutes();
     var schedules = this._getSchedules();
-    var maxSchedules = this._config.max_schedules || 6;
+    var maxSchedules = this._maxSchedules();
     if (schedules === null) {
       this._isLoading = true;
       var skel = '';
@@ -161,9 +161,7 @@ export class ScheduleTab {
       syncBtn.addEventListener('click', function() {
         self._vibrate(15);
         var actual = self._getActualSchedule();
-        self._schedules = actual.map(function(a) {
-          return { hour: a.hour, minute: a.minute, size: a.size };
-        });
+        self._schedules = self._copySchedules(actual);
         self._pending = false;
         self._lastSent = null;
         self._undo = null;

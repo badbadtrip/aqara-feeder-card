@@ -9,6 +9,7 @@ export function defaultConfig(lang) {
     icon: '🐱',
     integration: 'zigbee2mqtt',
     topic: 'zigbee2mqtt/Feeder/set',
+    zha_schedule: '',
     max_schedules: 6,
     quick_feed_sizes: [1, 2, 3, 4],
     quick_feed_default: 0,

@@ -15,7 +15,7 @@ const ENTITY_ROLES = [
 ];
 
 export const FEEDER_ENTITY_KEYS = ENTITY_ROLES.map(function(role) { return role.key; });
-export const FEEDER_CONFIG_KEYS = ['integration', 'topic'].concat(FEEDER_ENTITY_KEYS);
+export const FEEDER_CONFIG_KEYS = ['integration', 'topic', 'zha_schedule'].concat(FEEDER_ENTITY_KEYS);
 
 function normalize(value) {
   return String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -59,6 +59,39 @@ export function mapFeederEntities(deviceId, entities) {
     if (role && !mapped[role.key]) mapped[role.key] = entity.entity_id;
   });
   return mapped;
+}
+
+const ZHA_MEAL_FIELDS = ['enabled', 'days', 'hour', 'minute', 'portions'];
+
+/** Map the Aqara C1 ZHA quirk's four meal slots, status and apply entities. */
+export function mapZhaSchedule(deviceId, entities) {
+  var found = { slots: {} };
+  (entities || []).forEach(function(entity) {
+    if (entity.device_id !== deviceId || entity.disabled_by || entity.platform !== 'zha') return;
+    var uniqueId = String(entity.unique_id || '');
+    var originalName = String(entity.original_name || '');
+    var meal = uniqueId.match(/-meal_(\d+)_(enabled|days|hour|minute|portions)$/) ||
+      originalName.match(/^meal (\d+) (enabled|days|hour|minute|portions)$/i);
+    if (meal) {
+      var number = parseInt(meal[1], 10);
+      var field = meal[2].toLowerCase();
+      if (!Number.isFinite(number)) return;
+      if (!found.slots[number]) found.slots[number] = {};
+      found.slots[number][field] = entity.entity_id;
+      return;
+    }
+    if (uniqueId.endsWith('-schedule_status') || entity.translation_key === 'schedule_status') {
+      found.status = entity.entity_id;
+    } else if (uniqueId.endsWith('-apply_schedule') || entity.translation_key === 'apply_schedule') {
+      found.apply = entity.entity_id;
+    }
+  });
+  var slots = Object.keys(found.slots).map(Number).sort(function(a, b) { return a - b; }).map(function(number) {
+    var slot = found.slots[number];
+    return ZHA_MEAL_FIELDS.every(function(field) { return !!slot[field]; }) ? slot : null;
+  }).filter(Boolean);
+  if (!found.status || !found.apply || !slots.length) return '';
+  return { status: found.status, apply: found.apply, slots: slots };
 }
 
 /** Resolve which Zigbee integration owns a device. */

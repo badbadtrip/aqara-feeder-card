@@ -7,6 +7,56 @@ export class ScheduleState {
   _integration() {
     return this._config.integration === 'zha' ? 'zha' : 'zigbee2mqtt';
   }
+  _zhaSchedule() {
+    var schedule = this._config.zha_schedule;
+    if (schedule && typeof schedule === 'object' && schedule.status && schedule.apply && Array.isArray(schedule.slots)) {
+      return schedule;
+    }
+    return this._deriveZhaSchedule();
+  }
+  _deriveZhaSchedule() {
+    var states = (this._hass && this._hass.states) || {};
+    var knownIds = ['entity_mode', 'entity_serving_size', 'entity_feed', 'entity_portion_weight', 'entity_feeding_source']
+      .map(function(key) { return this._e(key); }, this)
+      .filter(Boolean)
+      .map(function(id) { return String(id).split('.')[1] || ''; });
+    if (!knownIds.length) return null;
+    var groups = {};
+    Object.keys(states).forEach(function(entityId) {
+      var match = entityId.match(/^[a-z_]+\.(.+)_(meal_(\d+)_(enabled|days|hour|minute|portions)|schedule_status|apply_schedule)$/);
+      if (!match) return;
+      var prefix = match[1];
+      if (!knownIds.some(function(id) { return id.indexOf(prefix + '_') === 0; })) return;
+      if (!groups[prefix]) groups[prefix] = { slots: {} };
+      var group = groups[prefix];
+      if (match[3]) {
+        var number = parseInt(match[3], 10);
+        if (!group.slots[number]) group.slots[number] = {};
+        group.slots[number][match[4]] = entityId;
+      } else if (match[2] === 'schedule_status') {
+        group.status = entityId;
+      } else if (match[2] === 'apply_schedule') {
+        group.apply = entityId;
+      }
+    });
+    var prefixes = Object.keys(groups);
+    for (var i = 0; i < prefixes.length; i++) {
+      var group = groups[prefixes[i]];
+      var slots = Object.keys(group.slots).map(Number).sort(function(a, b) { return a - b; }).map(function(number) {
+        var slot = group.slots[number];
+        return ['enabled', 'days', 'hour', 'minute', 'portions'].every(function(field) { return !!slot[field]; }) ? slot : null;
+      }).filter(Boolean);
+      if (group.status && group.apply && slots.length) {
+        return { status: group.status, apply: group.apply, slots: slots };
+      }
+    }
+    return null;
+  }
+  _maxSchedules() {
+    var configured = this._config.max_schedules || 6;
+    var zha = this._integration() === 'zha' ? this._zhaSchedule() : null;
+    return zha ? Math.min(configured, zha.slots.length) : configured;
+  }
   _modeState() {
     var raw = this._state(this._e('entity_mode'), '');
     var mode = String(raw || '').toLowerCase();
@@ -32,26 +82,56 @@ export class ScheduleState {
     return this._hass.callService('select', 'select_option', { entity_id: entity, option: option });
   }
   _scheduleSupported() {
-    return this._integration() !== 'zha';
+    if (this._integration() === 'zha') return !!this._zhaSchedule();
+    return true;
+  }
+  _getZhaActualSchedules() {
+    var schedule = this._zhaSchedule();
+    if (!schedule) return [];
+    var states = (this._hass && this._hass.states) || {};
+    var list = [];
+    schedule.slots.forEach(function(slot) {
+      var enabled = states[slot.enabled];
+      if (!enabled || enabled.state !== 'on') return;
+      var hour = parseInt(this._state(slot.hour, ''), 10);
+      var minute = parseInt(this._state(slot.minute, ''), 10);
+      var size = parseInt(this._state(slot.portions, ''), 10);
+      if (isNaN(hour) || isNaN(minute) || isNaN(size)) return;
+      var daysState = states[slot.days];
+      var days = daysState && daysState.state && daysState.state !== 'unknown' && daysState.state !== 'unavailable'
+        ? daysState.state : 'Every day';
+      list.push({ hour: hour, minute: minute, size: size, days: days });
+    }, this);
+    return list;
   }
   _getActualSchedule() {
+    if (this._integration() === 'zha') return this._getZhaActualSchedules();
     var raw = this._state(this._e('entity_schedule'), '[]');
     try {
       var json = raw.replace(/'/g, '"').replace(/True/g, 'true').replace(/False/g, 'false');
       return JSON.parse(json);
     } catch(e) { return []; }
   }
+  _copySchedules(actual) {
+    return actual.map(function(a) {
+      var item = { hour: a.hour, minute: a.minute, size: a.size };
+      if (a.days !== undefined) item.days = a.days;
+      return item;
+    });
+  }
   _getSchedules() {
-    var raw = this._state(this._e('entity_schedule'), null);
-    if (raw === null || raw === 'unavailable' || raw === 'unknown') {
-      return null;
+    if (this._integration() === 'zha') {
+      if (!this._zhaSchedule()) return null;
+    } else {
+      var raw = this._state(this._e('entity_schedule'), null);
+      if (raw === null || raw === 'unavailable' || raw === 'unknown') {
+        return null;
+      }
     }
     if (this._schedules.length === 0 && !this._lastSent && !this._pending) {
       var actual = this._getActualSchedule();
       if (actual.length > 0) {
-        this._schedules = actual.map(function(a) {
-          return { hour: a.hour, minute: a.minute, size: a.size };
-        });
+        this._schedules = this._copySchedules(actual);
       }
     }
     if (this._lastSent) {
@@ -95,7 +175,8 @@ export class ScheduleState {
   }
   async _sendSchedule() {
     if (this._integration() === 'zha') {
-      throw new ZhaScheduleUnsupportedError(this._t('zha_schedule_error'));
+      await this._sendZhaSchedule();
+      return;
     }
     var schedules = this._schedules;
     if (!schedules || schedules.length === 0) return;
@@ -107,6 +188,44 @@ export class ScheduleState {
     var config = this._config;
     var signature = this._scheduleSignature(payload.schedule);
     await this._mqttPublish(payload);
+    if (this._config === config && this._scheduleSignature(this._schedules) === signature) {
+      this._lastSent = Date.now();
+      this._pending = false;
+    }
+  }
+  async _sendZhaSchedule() {
+    var schedule = this._zhaSchedule();
+    if (!schedule) throw new ZhaScheduleUnsupportedError(this._t('zha_schedule_error'));
+    var meals = this._schedules || [];
+    if (meals.length > schedule.slots.length) {
+      throw new Error(this._t('send_schedule_error'));
+    }
+    var config = this._config;
+    var signature = this._scheduleSignature(meals);
+    for (var i = 0; i < schedule.slots.length; i++) {
+      var slot = schedule.slots[i];
+      var meal = meals[i];
+      if (!meal) {
+        await this._hass.callService('switch', 'turn_off', { entity_id: slot.enabled });
+        continue;
+      }
+      await this._hass.callService('number', 'set_value', { entity_id: slot.hour, value: Math.round(meal.hour) });
+      await this._hass.callService('number', 'set_value', { entity_id: slot.minute, value: Math.round(meal.minute) });
+      await this._hass.callService('number', 'set_value', { entity_id: slot.portions, value: Math.round(meal.size) });
+      var days = meal.days || 'Every day';
+      var daysState = this._hass.states && this._hass.states[slot.days];
+      var options = daysState && daysState.attributes && daysState.attributes.options;
+      var option = days;
+      if (Array.isArray(options)) {
+        var matched = options.find(function(item) {
+          return String(item).toLowerCase() === String(days).toLowerCase();
+        });
+        option = matched !== undefined ? matched : (options.indexOf('Every day') !== -1 ? 'Every day' : options[0]);
+      }
+      await this._hass.callService('select', 'select_option', { entity_id: slot.days, option: option });
+      await this._hass.callService('switch', 'turn_on', { entity_id: slot.enabled });
+    }
+    await this._hass.callService('button', 'press', { entity_id: schedule.apply });
     if (this._config === config && this._scheduleSignature(this._schedules) === signature) {
       this._lastSent = Date.now();
       this._pending = false;
@@ -136,10 +255,12 @@ export class ScheduleState {
   }
   _scheduleSignature(arr) {
     if (!arr) return '';
+    var includeDays = this._integration() === 'zha';
     return arr.slice().sort(function(a, b) {
       return (a.hour * 60 + a.minute) - (b.hour * 60 + b.minute);
     }).map(function(s) {
-      return Math.round(s.hour) + ':' + Math.round(s.minute) + ':' + Math.round(s.size);
+      var base = Math.round(s.hour) + ':' + Math.round(s.minute) + ':' + Math.round(s.size);
+      return includeDays ? String(s.days || 'Every day') + ':' + base : base;
     }).join(',');
   }
   _computeNextFeeding() {

@@ -200,7 +200,7 @@ export class Dialogs {
       var h = parseInt(hourInput.value, 10);
       var m = parseInt(minInput.value, 10);
       if (self._schedules[slot]) {
-        self._schedules[slot] = { hour: h, minute: m, size: size };
+        self._schedules[slot] = Object.assign({}, self._schedules[slot], { hour: h, minute: m, size: size });
       }
       saved = true;
       self._pending = true;
