@@ -2,11 +2,20 @@
 export class ScheduleTab {
   _renderScheduleTab(container) {
     if (!container) return;
+    if (!this._scheduleSupported()) {
+      this._isLoading = false;
+      container.innerHTML =
+        '<div class="empty-state">' +
+          '<div class="empty-state-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#535865" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></div>' +
+          '<div class="empty-state-text"><strong>' + this._t('zha_schedule_title') + '</strong><br>' + this._t('zha_schedule_text') + '</div>' +
+        '</div>';
+      return;
+    }
     var self = this;
     var now = new Date();
     var nowMin = now.getHours() * 60 + now.getMinutes();
     var schedules = this._getSchedules();
-    var maxSchedules = this._config.max_schedules || 6;
+    var maxSchedules = this._maxSchedules();
     if (schedules === null) {
       this._isLoading = true;
       var skel = '';
@@ -152,9 +161,7 @@ export class ScheduleTab {
       syncBtn.addEventListener('click', function() {
         self._vibrate(15);
         var actual = self._getActualSchedule();
-        self._schedules = actual.map(function(a) {
-          return { hour: a.hour, minute: a.minute, size: a.size };
-        });
+        self._schedules = self._copySchedules(actual);
         self._pending = false;
         self._lastSent = null;
         self._undo = null;
@@ -191,7 +198,7 @@ export class ScheduleTab {
   // In "manual" mode the feeder ignores its schedule entirely, so the list
   // above would look fine while nothing gets dispensed. Make that loud.
   _manualModeBanner() {
-    if (this._state(this._e('entity_mode'), '') !== 'manual') return '';
+    if (this._modeState() !== 'manual') return '';
     return '<div class="mode-warn" role="alert">' +
       '<div class="mode-warn-text"><strong>' + this._t('manual_banner_title') + '</strong>' +
       this._t('manual_banner_text') + '</div>' +
@@ -207,7 +214,7 @@ export class ScheduleTab {
       if (btn.disabled) return;
       btn.disabled = true;
       self._vibrate([10, 20, 10]);
-      self._hass.callService('select', 'select_option', { entity_id: modeEntity, option: 'schedule' })
+      self._setFeederMode('schedule')
         .catch(function() {
           btn.disabled = false;
           self._showSnackbar(self._t('change_mode_error'));

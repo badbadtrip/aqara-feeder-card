@@ -2,35 +2,47 @@ import { defaultConfig } from '../defaults.js';
 import { t } from '../i18n.js';
 
 /** Field definitions for the visual config editor, grouped into 4 clean sections. */
-export function editorSections(lang) {
+export function editorSections(lang, integration) {
   var l = lang || 'en';
   var defaults = defaultConfig(l);
+  var isZha = integration === 'zha';
+  var generalFields = [
+    { key: 'language', label: t(l, 'editor_lang_label'), type: 'select', default: 'en', options: [
+      { value: 'en', label: t(l, 'editor_lang_en') },
+      { value: 'ru', label: t(l, 'editor_lang_ru') },
+      { value: 'auto', label: t(l, 'editor_lang_auto') },
+    ] },
+    { key: 'device_id', label: t(l, 'editor_device_id'), type: 'device', default: '' },
+    { key: 'integration', label: t(l, 'editor_integration'), type: 'select', default: 'zigbee2mqtt', options: [
+      { value: 'zigbee2mqtt', label: t(l, 'editor_integration_z2m') },
+      { value: 'zha', label: t(l, 'editor_integration_zha') },
+    ] },
+  ];
+  if (!isZha) {
+    generalFields.push({ key: 'topic', label: t(l, 'editor_topic'), type: 'text', default: 'zigbee2mqtt/Feeder/set', hint: t(l, 'editor_topic_hint') });
+  }
+  generalFields.push(
+    { type: 'grid', fields: [
+      { key: 'title', label: t(l, 'editor_title'), type: 'text', default: defaults.title },
+      { key: 'icon', label: t(l, 'editor_icon'), type: 'text', default: '🐱', hint: t(l, 'editor_icon_hint') },
+    ] },
+    { type: 'grid', fields: [
+      { key: 'max_schedules', label: t(l, 'editor_max_schedules'), type: 'number', default: 6 },
+      { key: 'quick_feed_default', label: t(l, 'editor_quick_feed_default'), type: 'number', default: 0, hint: t(l, 'editor_quick_feed_default_hint') },
+    ] },
+    { key: 'vibration_enabled', label: t(l, 'editor_vibration'), type: 'checkbox', default: true },
+    { key: 'sound_enabled', label: t(l, 'editor_sound'), type: 'checkbox', default: false },
+  );
+  if (!isZha) {
+    generalFields.push({ key: 'mqtt_retain', label: t(l, 'editor_mqtt_retain'), type: 'checkbox', default: false, hint: t(l, 'editor_mqtt_retain_hint') });
+  }
   return [
     {
       key: 'general',
       icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
       title: t(l, 'editor_general_title'),
       description: t(l, 'editor_general_desc'),
-      fields: [
-        { key: 'language', label: t(l, 'editor_lang_label'), type: 'select', default: 'en', options: [
-          { value: 'en', label: t(l, 'editor_lang_en') },
-          { value: 'ru', label: t(l, 'editor_lang_ru') },
-          { value: 'auto', label: t(l, 'editor_lang_auto') },
-        ] },
-        { key: 'device_id', label: t(l, 'editor_device_id'), type: 'device', default: '' },
-        { key: 'topic', label: t(l, 'editor_topic'), type: 'text', default: 'zigbee2mqtt/Feeder/set', hint: t(l, 'editor_topic_hint') },
-        { type: 'grid', fields: [
-          { key: 'title', label: t(l, 'editor_title'), type: 'text', default: defaults.title },
-          { key: 'icon', label: t(l, 'editor_icon'), type: 'text', default: '🐱', hint: t(l, 'editor_icon_hint') },
-        ] },
-        { type: 'grid', fields: [
-          { key: 'max_schedules', label: t(l, 'editor_max_schedules'), type: 'number', default: 6 },
-          { key: 'quick_feed_default', label: t(l, 'editor_quick_feed_default'), type: 'number', default: 0, hint: t(l, 'editor_quick_feed_default_hint') },
-        ] },
-        { key: 'vibration_enabled', label: t(l, 'editor_vibration'), type: 'checkbox', default: true },
-        { key: 'sound_enabled', label: t(l, 'editor_sound'), type: 'checkbox', default: false },
-        { key: 'mqtt_retain', label: t(l, 'editor_mqtt_retain'), type: 'checkbox', default: false, hint: t(l, 'editor_mqtt_retain_hint') },
-      ]
+      fields: generalFields
     },
     {
       key: 'colors',
@@ -91,6 +103,7 @@ export function editorSections(lang) {
         { key: 'entity_led', label: t(l, 'editor_entity_led'), type: 'entity', default: 'switch.feeder_led_indicator' },
         { key: 'entity_error', label: t(l, 'editor_entity_error'), type: 'entity', default: 'binary_sensor.feeder_error' },
         { key: 'entity_update', label: t(l, 'editor_entity_update'), type: 'entity', default: 'update.feeder' },
+        { key: 'entity_feed', label: t(l, 'editor_entity_feed'), type: 'entity', default: '', optional: true },
         { key: 'entity_food_level', label: t(l, 'editor_entity_food_level'), type: 'entity', default: '', optional: true },
       ]
     },

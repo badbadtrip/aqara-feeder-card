@@ -217,7 +217,7 @@ export class AqaraFeederCard extends HTMLElement {
     var keys = [
       'entity_schedule', 'entity_schedule_pretty', 'entity_portions_day', 'entity_weight_day',
       'entity_feeding_source', 'entity_feeding_size', 'entity_portion_weight', 'entity_serving_size',
-      'entity_mode', 'entity_child_lock', 'entity_led', 'entity_error', 'entity_food_level'
+      'entity_mode', 'entity_child_lock', 'entity_led', 'entity_error', 'entity_feed', 'entity_food_level'
     ];
     var parts = keys.map(function(k) { return self._state(self._e(k), ''); });
     this._extraEntities().forEach(function(item) {
@@ -226,6 +226,15 @@ export class AqaraFeederCard extends HTMLElement {
     var updateEntity = this._e('entity_update');
     var fw = (this._hass && updateEntity && this._hass.states[updateEntity] && this._hass.states[updateEntity].attributes.installed_version) || '';
     parts.push(fw);
+    var zhaSchedule = this._integration() === 'zha' ? this._zhaSchedule() : null;
+    if (zhaSchedule) {
+      zhaSchedule.slots.forEach(function(slot) {
+        ['enabled', 'days', 'hour', 'minute', 'portions'].forEach(function(field) {
+          parts.push(self._state(slot[field], ''));
+        });
+      });
+      parts.push(self._state(zhaSchedule.status, ''));
+    }
     parts.push(this._pending ? '1' : '0');
     parts.push(this._activeTab);
     parts.push(String(this._schedules.length));

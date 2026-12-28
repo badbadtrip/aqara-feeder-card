@@ -7,7 +7,9 @@ export function defaultConfig(lang) {
     language: 'en',
     title: t(l, 'default_title'),
     icon: '🐱',
+    integration: 'zigbee2mqtt',
     topic: 'zigbee2mqtt/Feeder/set',
+    zha_schedule: '',
     max_schedules: 6,
     quick_feed_sizes: [1, 2, 3, 4],
     quick_feed_default: 0,
@@ -44,6 +46,7 @@ export function defaultConfig(lang) {
     entity_led:              'switch.feeder_led_indicator',
     entity_error:            'binary_sensor.feeder_error',
     entity_update:           'update.feeder',
+    entity_feed:             '',
     entity_food_level:       '',
     extra_entities:          [],
   };
