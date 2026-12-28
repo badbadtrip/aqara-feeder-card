@@ -217,7 +217,7 @@ export class AqaraFeederCard extends HTMLElement {
     var keys = [
       'entity_schedule', 'entity_schedule_pretty', 'entity_portions_day', 'entity_weight_day',
       'entity_feeding_source', 'entity_feeding_size', 'entity_portion_weight', 'entity_serving_size',
-      'entity_mode', 'entity_child_lock', 'entity_led', 'entity_error', 'entity_food_level'
+      'entity_mode', 'entity_child_lock', 'entity_led', 'entity_error', 'entity_feed', 'entity_food_level'
     ];
     var parts = keys.map(function(k) { return self._state(self._e(k), ''); });
     this._extraEntities().forEach(function(item) {

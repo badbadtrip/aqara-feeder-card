@@ -1,4 +1,4 @@
-import { FEEDER_CONFIG_KEYS, FEEDER_ENTITY_KEYS, findFeederDevices, feederDeviceLabel, feederMqttTopic, isConfidentFeeder, mapFeederEntities } from './device-discovery.js';
+import { FEEDER_CONFIG_KEYS, FEEDER_ENTITY_KEYS, deviceIntegration, findFeederDevices, feederDeviceLabel, feederMqttTopic, isConfidentFeeder, mapFeederEntities } from './device-discovery.js';
 
 export class DeviceDiscovery {
   _loadDeviceRegistry() {
@@ -23,9 +23,10 @@ export class DeviceDiscovery {
   }
   _deviceValues(deviceId) {
     var device = this._feederDevices.find(function(item) { return item.id === deviceId; });
-    return device
-      ? Object.assign({ topic: feederMqttTopic(device) }, mapFeederEntities(deviceId, this._entities))
-      : {};
+    if (!device) return {};
+    var integration = deviceIntegration(device, this._entities) || 'zigbee2mqtt';
+    var base = { integration: integration, topic: integration === 'zha' ? '' : feederMqttTopic(device) };
+    return Object.assign(base, mapFeederEntities(deviceId, this._entities));
   }
   _populateDeviceSelects() {
     var selectedId = this._config.device_id || '';
@@ -47,12 +48,20 @@ export class DeviceDiscovery {
       status = this._t('disc_status_missing_saved');
     } else if (selected) {
       var values = this._deviceValues(selectedId);
-      var count = FEEDER_ENTITY_KEYS.filter(function(key) { return !!values[key]; }).length;
-      status = this._t('disc_status_matched', { count: count, total: FEEDER_ENTITY_KEYS.length });
-      if (count < FEEDER_ENTITY_KEYS.length) status += this._t('disc_status_incomplete');
-      status += this._config.topic
-        ? this._t('disc_status_verify_topic')
-        : this._t('disc_status_missing_topic');
+      var integration = values.integration || this._config.integration || 'zigbee2mqtt';
+      var keys = FEEDER_ENTITY_KEYS.filter(function(key) {
+        return key !== (integration === 'zha' ? 'entity_schedule' : 'entity_feed');
+      });
+      var count = keys.filter(function(key) { return !!values[key]; }).length;
+      status = this._t('disc_status_matched', { count: count, total: keys.length });
+      if (count < keys.length) status += this._t('disc_status_incomplete');
+      if (integration === 'zha') {
+        status += this._t('disc_status_zha_schedule');
+      } else {
+        status += this._config.topic
+          ? this._t('disc_status_verify_topic')
+          : this._t('disc_status_missing_topic');
+      }
       if (FEEDER_CONFIG_KEYS.some(function(key) {
         return this._config[key] && this._config[key] !== values[key];
       }, this)) {
@@ -83,7 +92,10 @@ export class DeviceDiscovery {
     if (!this._hasConfig || this._skipAutoSelect || this._config.device_id || this._feederDevices.length !== 1) return;
     if (!FEEDER_CONFIG_KEYS.every(function(key) { return this._config[key] === ''; }, this)) return;
     var device = this._feederDevices[0];
-    if (feederMqttTopic(device) && isConfidentFeeder(device.id, this._entities)) this._selectFeederDevice(device.id);
+    var integration = deviceIntegration(device, this._entities);
+    if ((integration === 'zha' || feederMqttTopic(device)) && isConfidentFeeder(device.id, this._entities)) {
+      this._selectFeederDevice(device.id);
+    }
   }
   _selectFeederDevice(deviceId) {
     var current = this._config;

@@ -9,14 +9,11 @@ export class InfoTab {
     var portionWeight = this._state(this._e('entity_portion_weight'), '-');
     var lock = this._state(this._e('entity_child_lock')) === 'on';
     var led = this._state(this._e('entity_led')) === 'on';
-    var mode = this._state(this._e('entity_mode'), '-');
+    var mode = this._modeState() || '-';
     var feedingSize = this._state(this._e('entity_feeding_size'), '-');
     var feedingSource = this._state(this._e('entity_feeding_source'), '-');
-    var sourceLabel = this._displayState(feedingSource, {
-      schedule: this._t('mode_schedule'),
-      manual: this._t('mode_manual'),
-      remote: this._t('mode_remote'),
-    });
+    var sourceKey = this._sourceKey(feedingSource);
+    var sourceLabel = sourceKey ? this._t(sourceKey) : this._displayState(feedingSource);
     var updateEntity = this._e('entity_update');
     var fw = (this._hass && updateEntity && this._hass.states[updateEntity] && this._hass.states[updateEntity].attributes.installed_version) || '-';
     var actual = this._state(this._e('entity_schedule'), '-');
@@ -66,7 +63,10 @@ export class InfoTab {
           b.classList.toggle('active', on);
           b.setAttribute('aria-selected', on);
         });
-        self._hass.callService('select', 'select_option', { entity_id: modeEntity, option: target });
+        self._setFeederMode(target).catch(function() {
+          self._showSnackbar(self._t('change_mode_error'));
+          self._renderTab('info');
+        });
       });
     });
     container.querySelectorAll('.seg-btn[data-lang]').forEach(function(btn) {

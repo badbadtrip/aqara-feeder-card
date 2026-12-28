@@ -72,7 +72,7 @@ export class AqaraFeederCardEditor extends HTMLElement {
       newCfg[key] = val;
     }
     this._config = newCfg;
-    if (key === 'language') {
+    if (key === 'language' || key === 'integration') {
       this._render();
     } else {
       if (newCfg.device_id && isFeederField) this._populateDeviceSelects();
@@ -81,7 +81,7 @@ export class AqaraFeederCardEditor extends HTMLElement {
     this._fire(newCfg);
   }
   _sections() {
-    return editorSections(this._lang());
+    return editorSections(this._lang(), this._config.integration === 'zha' ? 'zha' : 'zigbee2mqtt');
   }
   _entityStatus(value, optional) {
     if (!value) {

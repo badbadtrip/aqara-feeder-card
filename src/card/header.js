@@ -5,7 +5,7 @@ export class Header {
     var badges = this._shadow.querySelector('#hdr-badges');
     var foodBar = this._shadow.querySelector('#food-bar');
     if (!sub || !badges) return;
-    var mode = this._state(this._e('entity_mode'), 'unavailable');
+    var mode = this._modeState() || 'unavailable';
     var error = this._state(this._e('entity_error')) === 'on';
     var online = mode !== 'unavailable' && mode !== 'unknown';
     var next = this._computeNextFeeding();
